@@ -78,8 +78,13 @@ export class DashboardPage {
       .last();
   }
 
+  /** A rule shows "Next run" while it is scheduled and "Due since" once a payment is overdue. */
   recurringRuleCard(name: string) {
-    return this.page.locator("div").filter({ hasText: name }).filter({ hasText: "Next run" }).last();
+    return this.page
+      .locator("div")
+      .filter({ hasText: name })
+      .filter({ hasText: /Next run|Due since/ })
+      .last();
   }
 
   /** Navigates to the dashboard root URL. */
@@ -129,9 +134,13 @@ export class DashboardPage {
    * This keeps existing dashboard scenarios working after Bloom added profile setup.
    */
   async completeOnboardingIfNeeded() {
-    if (!(await this.onboardingHeading.isVisible().catch(() => false))) {
+    // Ask the API rather than the screen: Bloom can show the dashboard for a moment before
+    // replacing it with onboarding, so what is visible right now isn't reliable.
+    const profileResponse = await this.page.request.get("/api/bloom/profile");
+    if ((await profileResponse.json()) !== null) {
       return;
     }
+    await expect(this.onboardingHeading).toBeVisible({ timeout: 35000 });
 
     const username = `ui_${Math.random().toString(36).slice(2, 10)}`;
 
@@ -188,7 +197,8 @@ export class DashboardPage {
           response.request().method() === "POST" &&
           response.status() === 201
       ),
-      this.openButton.click({ force: true }),
+      // Not forced: a forced click can miss the button while the dashboard cards are still moving.
+      this.openButton.click(),
     ]);
     // Wait for the accounts-list to reload after creation (exact endpoint match to
     // avoid catching /accounts/summary/monthly which shares the same URL prefix).

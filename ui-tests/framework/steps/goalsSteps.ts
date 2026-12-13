@@ -64,5 +64,5 @@ Then("the goal {string} shows {int}%", async function (this: BloomWorld, name: s
 
 Then("the goal {string} is marked as complete", async function (this: BloomWorld, name: string) {
   const goals = new GoalsPage(this.page);
-  await expect(goals.goalCard(name).getByText("Goal reached!")).toBeVisible();
+  await expect(goals.goalCard(name).getByText(/Goal reached/)).toBeVisible();
 });

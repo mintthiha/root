@@ -3,6 +3,7 @@ import { Page, Locator, expect } from "@playwright/test";
 export class AccountPage {
   readonly page: Page;
   readonly amountInput: Locator;
+  readonly submitTransactionButton: Locator;
   readonly categorySelect: Locator;
   readonly destinationAccountSelect: Locator;
   readonly customCategoryInput: Locator;
@@ -20,6 +21,11 @@ export class AccountPage {
   constructor(page: Page) {
     this.page = page;
     this.amountInput = page.locator('input[type="number"]');
+    // Scoped to the form holding the amount: the page also has a Quick Add form with its own submit button.
+    this.submitTransactionButton = page
+      .locator("form")
+      .filter({ has: this.amountInput })
+      .locator('button[type="submit"]');
     this.categorySelect = page.locator("form select").first();
     this.destinationAccountSelect = page.getByLabel("Destination account");
     this.customCategoryInput = page.getByPlaceholder("Enter custom category");
@@ -62,8 +68,9 @@ export class AccountPage {
           response.request().method() === "POST" &&
           response.ok()
       ),
-      this.page.locator('button[type="submit"]').first().click(),
+      this.submitTransactionButton.click(),
     ]);
+    await this.waitForFormReset();
   }
 
   /**
@@ -85,8 +92,9 @@ export class AccountPage {
           response.request().method() === "POST" &&
           response.ok()
       ),
-      this.page.locator('button[type="submit"]').first().click(),
+      this.submitTransactionButton.click(),
     ]);
+    await this.waitForFormReset();
   }
 
   /**
@@ -116,8 +124,14 @@ export class AccountPage {
           response.request().method() === "POST" &&
           response.ok()
       ),
-      this.page.locator('button[type="submit"]').first().click(),
+      this.submitTransactionButton.click(),
     ]);
+    await this.waitForFormReset();
+  }
+
+  /** The form clears itself just after a save, which would wipe an amount typed too early for the next one. */
+  async waitForFormReset() {
+    await expect(this.amountInput).toHaveValue("");
   }
 
   /** Selects an existing category option, or uses the Custom flow for free-form categories. */

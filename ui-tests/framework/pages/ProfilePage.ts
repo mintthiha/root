@@ -2,7 +2,7 @@ import { Locator, Page, expect } from "@playwright/test";
 
 export class ProfilePage {
   readonly page: Page;
-  readonly heading: Locator;
+  readonly detailsHeading: Locator;
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
   readonly usernameInput: Locator;
@@ -12,7 +12,8 @@ export class ProfilePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.heading = page.getByRole("heading", { name: "Profile", exact: true });
+    // The page title is the person's own name, so the details card is the stable landmark.
+    this.detailsHeading = page.getByRole("heading", { name: "Who you are" });
     this.firstNameInput = page.getByPlaceholder("Your first name");
     this.lastNameInput = page.getByPlaceholder("Your last name");
     this.usernameInput = page.getByPlaceholder("unique_username");
@@ -23,7 +24,7 @@ export class ProfilePage {
 
   async goto() {
     await this.page.goto("/profile");
-    await expect(this.heading).toBeVisible();
+    await expect(this.detailsHeading).toBeVisible();
     await expect(this.firstNameInput).toBeVisible();
   }
 

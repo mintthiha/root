@@ -11,10 +11,7 @@ Given("the user visits the home page", async function (this: BloomWorld) {
 Given("the signed-in user has completed onboarding", async function (this: BloomWorld) {
   const dashboard = new DashboardPage(this.page);
   await dashboard.gotoHome();
-
-  if (await dashboard.onboardingHeading.isVisible().catch(() => false)) {
-    await dashboard.completeOnboarding();
-  }
+  await dashboard.completeOnboardingIfNeeded();
 });
 
 Then("the user is redirected to the login page", async function (this: BloomWorld) {

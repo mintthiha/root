@@ -1,5 +1,5 @@
 import { When, Then } from "@cucumber/cucumber";
-import { expect } from "@playwright/test";
+import { Page, expect } from "@playwright/test";
 import { BloomWorld } from "../support/world";
 import { AccountPage } from "../pages/AccountPage";
 
@@ -50,14 +50,14 @@ When("the user withdraws {int} with category {string}", async function (this: Bl
 });
 
 /**
- * Attempts a withdrawal without waiting for success.
+ * Enters a withdrawal larger than the balance, which Bloom blocks by disabling the button.
  * Used in negative scenarios where we expect an error message.
  */
 When("the user attempts to withdraw {int}", async function (this: BloomWorld, amount: number) {
   const accountPage = new AccountPage(this.page);
   await accountPage.selectOperation("withdraw");
   await accountPage.amountInput.fill(String(amount));
-  await this.page.locator('button[type="submit"]').first().click();
+  await expect(accountPage.submitTransactionButton).toBeDisabled();
 });
 
 /**
@@ -88,17 +88,29 @@ Then("the transaction history shows {int} records", async function (this: BloomW
  * Asserts that a specific transaction description is visible in the history list.
  */
 Then("the transaction description {string} is visible", async function (this: BloomWorld, description: string) {
-  await expect(this.page.getByText(description)).toBeVisible();
+  // Scoped to spans: the description can also be an option in the category dropdown.
+  await expect(this.page.locator("span").getByText(description)).toBeVisible();
 });
 
 Then("the transaction category {string} is visible", async function (this: BloomWorld, category: string) {
   await expect(this.page.locator("span").getByText(category, { exact: true })).toBeVisible();
 });
 
+/**
+ * Finds a transaction's row in the history. Matches the description in a span, because it can also
+ * be a category dropdown option; before the row loads, that option would match the whole page and
+ * the "Delete" found inside it would be the account's own button.
+ */
+function transactionRow(page: Page, description: string) {
+  return page
+    .locator("div")
+    .filter({ has: page.locator("span").getByText(description) })
+    .filter({ has: page.getByRole("button", { name: "Delete" }) })
+    .last();
+}
+
 When("the user deletes the transaction {string}", async function (this: BloomWorld, description: string) {
-  const row = this.page.locator("div").filter({ hasText: description }).filter({
-    has: this.page.getByRole("button", { name: "Delete" }),
-  }).last();
+  const row = transactionRow(this.page, description);
   await row.getByRole("button", { name: "Delete" }).click();
   const dialog = this.page.getByRole("alertdialog").or(this.page.getByRole("dialog"));
   await expect(dialog.getByText("Delete transaction?")).toBeVisible();
@@ -114,9 +126,7 @@ When("the user deletes the transaction {string}", async function (this: BloomWor
 });
 
 When("the user cancels transaction deletion for {string}", async function (this: BloomWorld, description: string) {
-  const row = this.page.locator("div").filter({ hasText: description }).filter({
-    has: this.page.getByRole("button", { name: "Delete" }),
-  }).last();
+  const row = transactionRow(this.page, description);
   await row.getByRole("button", { name: "Delete" }).click();
   const dialog = this.page.getByRole("alertdialog").or(this.page.getByRole("dialog"));
   await expect(dialog.getByText("Delete transaction?")).toBeVisible();

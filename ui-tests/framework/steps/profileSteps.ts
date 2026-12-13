@@ -23,7 +23,7 @@ When(
 
 When("the user reloads the profile page", async function (this: BloomWorld) {
   await this.page.reload();
-  await expect(this.page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+  await expect(new ProfilePage(this.page).detailsHeading).toBeVisible();
 });
 
 Then("the onboarding form is prefilled from the Google session", async function (this: BloomWorld) {
@@ -62,8 +62,10 @@ Then("the sidebar shows the saved profile identity", async function (this: Bloom
   // pick up the fresh profile, then open the menu to reveal the name/handle text.
   await this.page.reload();
   await this.page.getByRole("button", { name: "Account menu" }).click();
-  await expect(this.page.getByText(`${savedProfile.firstName} ${savedProfile.lastName}`)).toBeVisible();
-  await expect(this.page.getByText(`@${savedProfile.username}`)).toBeVisible();
+  // Scoped to the menu: the profile page itself also shows the name and handle.
+  const accountMenu = this.page.getByRole("menu");
+  await expect(accountMenu.getByText(`${savedProfile.firstName} ${savedProfile.lastName}`)).toBeVisible();
+  await expect(accountMenu.getByText(`@${savedProfile.username}`)).toBeVisible();
 });
 
 When("the user opens the {string} budget details", async function (this: BloomWorld, category: string) {
