@@ -1,4 +1,5 @@
-import { Locator, Page, expect } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
+import { expect } from "../support/expect";
 
 export class LoginPage {
   readonly page: Page;

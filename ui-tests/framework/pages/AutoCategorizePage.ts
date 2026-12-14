@@ -1,4 +1,5 @@
-import { Page, Locator, expect } from "@playwright/test";
+import { Page, Locator } from "@playwright/test";
+import { expect } from "../support/expect";
 
 export class AutoCategorizePage {
   readonly page: Page;

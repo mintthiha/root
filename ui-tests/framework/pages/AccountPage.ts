@@ -1,4 +1,5 @@
-import { Page, Locator, expect } from "@playwright/test";
+import { Page, Locator } from "@playwright/test";
+import { expect } from "../support/expect";
 
 export class AccountPage {
   readonly page: Page;
@@ -42,9 +43,9 @@ export class AccountPage {
   }
 
   /**
-   * Clicks the operation selector tab (Deposit, Withdraw, or Transfer).
+   * Clicks the operation selector tab (Deposit, Withdraw, Transfer, or Import).
    */
-  async selectOperation(op: "deposit" | "withdraw" | "transfer") {
+  async selectOperation(op: "deposit" | "withdraw" | "transfer" | "import") {
     const label = op.charAt(0).toUpperCase() + op.slice(1);
     await this.page.getByRole("button", { name: new RegExp(`^${label}$`, "i") }).first().click();
   }
@@ -159,7 +160,7 @@ export class AccountPage {
    * @param message the expected error text
    */
   async expectError(message: string) {
-    await expect(this.page.getByText(message).first()).toBeVisible({ timeout: 10000 });
+    await expect(this.page.getByText(message).first()).toBeVisible();
   }
 
   /**

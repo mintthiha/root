@@ -167,6 +167,24 @@
       "value": "@Demo",
       "category": "feature",
       "description": "Tests related to the demo account offered on the login page"
+    },
+    {
+      "name": "Import",
+      "value": "@Import",
+      "category": "feature",
+      "description": "Tests related to importing transactions from a CSV file"
+    },
+    {
+      "name": "Duplicates",
+      "value": "@Duplicates",
+      "category": "feature",
+      "description": "Tests related to spotting transactions that were already imported"
+    },
+    {
+      "name": "ImportUndo",
+      "value": "@ImportUndo",
+      "category": "feature",
+      "description": "Tests related to undoing a CSV import"
     }
   ]
 }

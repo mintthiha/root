@@ -1,5 +1,6 @@
 import { When, Then } from "@cucumber/cucumber";
-import { Page, expect } from "@playwright/test";
+import { Page } from "@playwright/test";
+import { expect } from "../support/expect";
 import { BloomWorld } from "../support/world";
 import { AccountPage } from "../pages/AccountPage";
 
@@ -101,7 +102,7 @@ Then("the transaction category {string} is visible", async function (this: Bloom
  * be a category dropdown option; before the row loads, that option would match the whole page and
  * the "Delete" found inside it would be the account's own button.
  */
-function transactionRow(page: Page, description: string) {
+export function transactionRow(page: Page, description: string) {
   return page
     .locator("div")
     .filter({ has: page.locator("span").getByText(description) })

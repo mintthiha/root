@@ -45,6 +45,8 @@ Before(async function (this: BloomWorld, scenario: ITestCaseHookParameter) {
     try {
       window.localStorage.setItem("bloom_active_user", ${JSON.stringify(testUser.id)});
       window.localStorage.setItem("bloom_dashboard_visible_cards", JSON.stringify(ALL_CARDS));
+      // CSV import asks an AI service for categories by default, which tests should not depend on.
+      window.localStorage.setItem("bloom:ai-suggestions-enabled", "false");
     } catch(e) {}
   `);
 

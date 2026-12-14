@@ -1,5 +1,5 @@
 import { When, Then } from "@cucumber/cucumber";
-import { expect } from "@playwright/test";
+import { expect } from "../support/expect";
 import { BloomWorld } from "../support/world";
 import { BudgetPage } from "../pages/BudgetPage";
 
