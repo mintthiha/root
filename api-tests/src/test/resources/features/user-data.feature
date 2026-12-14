@@ -67,8 +67,7 @@ Feature: Data Export and Account Deletion
     When the user exports their data
     Then the export is empty
 
-  # Known Bloom bug: deletion skips the MonthlyReview table. Remove @Pending once it is fixed.
-  @AccountDeletion @Pending
+  @AccountDeletion
   Scenario: Deleting an account erases completed monthly reviews
     Given the user has completed the monthly review for "2026-01"
     When the user deletes their account

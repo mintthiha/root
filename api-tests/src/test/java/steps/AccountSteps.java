@@ -229,6 +229,28 @@ public class AccountSteps {
         ctx.setLastResponse(response);
     }
 
+    @When("the second account is restored")
+    public void theSecondAccountIsRestored() {
+        Response response = RestAssured
+            .given(baseRequest())
+            .when()
+                .post(ApiConfig.ACCOUNTS_PATH + "/" + ctx.getString("secondAccountId") + "/restore")
+            .then()
+                .extract().response();
+        ctx.setLastResponse(response);
+    }
+
+    @Then("the second account's balance is {double}")
+    public void theSecondAccountsBalanceIs(double expectedBalance) {
+        Response response = RestAssured
+            .given(baseRequest())
+            .when()
+                .get(ApiConfig.ACCOUNTS_PATH + "/" + ctx.getString("secondAccountId"))
+            .then()
+                .extract().response();
+        assertThat(response.jsonPath().getDouble("balance"), is(expectedBalance));
+    }
+
     @When("the account nickname is updated to {string}")
     public void theAccountNicknameIsUpdatedTo(String nickname) {
         String id = ctx.getString("accountId");

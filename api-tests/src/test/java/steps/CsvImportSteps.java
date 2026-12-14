@@ -51,6 +51,18 @@ public class CsvImportSteps {
         ctx.setLastResponse(postRows(ctx.getUserId(), "/import", generateRows(count)));
     }
 
+    @When("{int} generated transactions are imported into the second account")
+    public void generatedTransactionsAreImportedIntoTheSecondAccount(int count) {
+        String path = ApiConfig.ACCOUNTS_PATH + "/" + ctx.getString("secondAccountId") + "/import";
+        ctx.setLastResponse(
+            baseRequest(ctx.getUserId())
+                .body(Map.of("rows", generateRows(count)))
+            .when()
+                .post(path)
+            .then()
+                .extract().response());
+    }
+
     @When("another user imports a transaction into the account")
     public void anotherUserImportsATransaction() {
         ctx.setLastResponse(postRows(anotherUserId(), "/import", generateRows(1)));

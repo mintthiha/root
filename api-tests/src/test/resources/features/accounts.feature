@@ -112,9 +112,8 @@ Feature: Account Management
     And the monthly summary spending is 0.0
     And the monthly summary net cash flow is 1000.0
 
-  # Known Bloom bug: deleting an account also removes the other account's side of their transfers, so
-  # the next recalculation puts the transferred money back. Remove @Pending once it is fixed.
-  @Accounts @RiskManagement @Pending
+  # Importing makes Bloom recalculate the balance from the account's history.
+  @Accounts @RiskManagement
   Scenario: Deleting an account does not bring back money transferred to it
     Given a chequing account exists for "Transfer Source"
     And a second chequing account exists for "Transfer Target"
@@ -124,4 +123,22 @@ Feature: Account Management
     When the second account is deleted
     And 1 generated transactions are imported
     And the account is fetched by ID
+    Then the account balance is 801.0
+    When the transaction history is fetched
+    Then there are 3 transactions
+
+  @Accounts @RiskManagement
+  Scenario: Restoring a deleted account leaves both sides of a transfer correct
+    Given a chequing account exists for "Transfer Source"
+    And a second chequing account exists for "Transfer Target"
+    And the account has been funded with 1000.00
+    When 200.00 is transferred to the second account
+    And the second account is deleted
+    And 1 generated transactions are imported
+    And the second account is restored
+    Then the response status is 200
+    And the account balance is 200.0
+    When 1 generated transactions are imported into the second account
+    Then the second account's balance is 201.0
+    When the account is fetched by ID
     Then the account balance is 801.0
