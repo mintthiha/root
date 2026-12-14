@@ -17,6 +17,10 @@ export class BloomWorld extends World {
     name: string;
     email: string;
   };
+  registeredUser?: {
+    email: string;
+    password: string;
+  };
   savedProfile?: {
     firstName: string;
     lastName: string;

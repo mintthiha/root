@@ -8,6 +8,15 @@ setDefaultTimeout(40000);
 const BASE_URL = process.env.BLOOM_UI_URL || "http://localhost:3000";
 
 /**
+ * Bloom limits registrations and demos per visitor address. A fresh address per scenario keeps
+ * scenarios, and repeated runs of the suite, from using up each other's allowance.
+ */
+function buildVisitorAddress() {
+  const randomOctet = () => Math.floor(Math.random() * 254) + 1;
+  return `10.${randomOctet()}.${randomOctet()}.${randomOctet()}`;
+}
+
+/**
  * Runs before every scenario.
  * Launches a fresh Chromium browser, creates a new context and page.
  * Each scenario gets its own isolated browser session.
@@ -19,7 +28,10 @@ Before(async function (this: BloomWorld, scenario: ITestCaseHookParameter) {
   this.testUser = testUser;
 
   this.browser = await chromium.launch({ headless: !headed });
-  this.context = await this.browser.newContext({ baseURL: BASE_URL });
+  this.context = await this.browser.newContext({
+    baseURL: BASE_URL,
+    extraHTTPHeaders: isUnauthenticated ? { "X-Forwarded-For": buildVisitorAddress() } : undefined,
+  });
 
   // Pre-populate all dashboard card IDs so cards hidden by default (e.g. "recurring")
   // are visible in every test without manual UI configuration.

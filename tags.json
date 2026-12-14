@@ -143,6 +143,30 @@
       "value": "@Validation",
       "category": "priority",
       "description": "Tests covering input validation and error-response scenarios"
+    },
+    {
+      "name": "Registration",
+      "value": "@Registration",
+      "category": "feature",
+      "description": "Tests related to creating an email and password account"
+    },
+    {
+      "name": "Login",
+      "value": "@Login",
+      "category": "feature",
+      "description": "Tests related to signing in and out with an email and password"
+    },
+    {
+      "name": "RememberMe",
+      "value": "@RememberMe",
+      "category": "feature",
+      "description": "Tests related to saved sign-ins that work without a password"
+    },
+    {
+      "name": "Demo",
+      "value": "@Demo",
+      "category": "feature",
+      "description": "Tests related to the demo account offered on the login page"
     }
   ]
 }
