@@ -69,6 +69,11 @@ public class CredentialsAuthSteps {
         ctx.setLastResponse(post("/register", Map.of("password", "correct-horse-1")));
     }
 
+    @When("a visitor registers with the email {string}")
+    public void aVisitorRegistersWithTheEmail(String email) {
+        ctx.setLastResponse(post("/register", credentials(email, "correct-horse-1")));
+    }
+
     @When("a visitor registers without a password")
     public void aVisitorRegistersWithoutAPassword() {
         ctx.setLastResponse(post("/register", Map.of("email", uniqueEmail())));

@@ -94,7 +94,8 @@ jobs:
 
   ui-tests:
     name: UI Tests (Playwright)
-    runs-on: ubuntu-latest
+    # Playwright 1.58 cannot install its browser on Ubuntu 26.04. Upgrade Playwright before changing this.
+    runs-on: ubuntu-24.04
     if: ${{ inputs.tests == 'all' || inputs.tests == 'ui' }}
 
     services:

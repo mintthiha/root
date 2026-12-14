@@ -121,3 +121,16 @@ Feature: Email and Password Sign-In
     Then the response status is 200
     And the signed-in user has a profile named "Alex"
     And the signed-in user has 3 accounts
+
+  @Registration @Validation
+  Scenario Outline: Registering with "<email>" is rejected
+    When a visitor registers with the email "<email>"
+    Then the response status is 400
+    And the error message is "Enter a valid email address"
+
+    Examples:
+      | email           |
+      | not-an-email    |
+      | jane@           |
+      | jane@example    |
+      | @example.com    |

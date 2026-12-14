@@ -203,6 +203,24 @@
       "value": "@AccountDeletion",
       "category": "feature",
       "description": "Tests related to permanently deleting a user's Bloom account"
+    },
+    {
+      "name": "TransactionEdit",
+      "value": "@TransactionEdit",
+      "category": "feature",
+      "description": "Tests related to editing transactions and transfers"
+    },
+    {
+      "name": "TransactionUndo",
+      "value": "@TransactionUndo",
+      "category": "feature",
+      "description": "Tests related to deleting transactions or accounts and undoing it"
+    },
+    {
+      "name": "Splits",
+      "value": "@Splits",
+      "category": "feature",
+      "description": "Tests related to splitting a transaction across categories"
     }
   ]
 }

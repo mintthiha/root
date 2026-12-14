@@ -11,6 +11,7 @@
       "json:cucumber-report/report.json"
     ],
     "paths": ["features/**/*.feature"],
+    "tags": "not @Pending",
     "parallel": 1
   }
 }
