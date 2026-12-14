@@ -84,9 +84,6 @@ Feature: Assets and Liabilities Outside Bloom
     Then a confirmation toast "2 entries restored" is shown
     And the net of the manual entries is "+$5,000.00"
 
-  # Known Bloom bug: the deleted entry stays selected, so a later bulk delete fails halfway: it removes
-  # the other entries but shows an error and no Undo. Remove @Pending once it is fixed.
-  @Pending
   Scenario: Deleting a selected entry also deselects it
     When the user visits the manual entries page
     And the user adds the asset "Car" worth "8000"

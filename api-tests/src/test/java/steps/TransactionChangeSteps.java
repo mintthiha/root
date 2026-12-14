@@ -68,6 +68,11 @@ public class TransactionChangeSteps {
         delete(ctx.getUserId(), find("type", "TRANSFER_OUT"));
     }
 
+    @When("the withdrawal is deleted")
+    public void theWithdrawalIsDeleted() {
+        delete(ctx.getUserId(), find("type", "WITHDRAWAL"));
+    }
+
     @When("the deleted transaction is restored")
     public void theDeletedTransactionIsRestored() {
         ctx.setLastResponse(

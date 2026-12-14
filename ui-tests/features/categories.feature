@@ -53,6 +53,18 @@ Feature: Categories
     And the category "Eating Out" shows the icon "🍕"
     And the category "Dining" is no longer listed
 
+  Scenario: Renaming a category renames it on past transactions
+    Given a "CHEQUING" account exists for "Rename Owner"
+    When the user opens the account for "Rename Owner"
+    And the user deposits 500
+    And the user withdraws 40 with category "Dining"
+    And the user visits the categories page
+    And the user renames the category "Dining" to "Eating Out" with the icon "🍕"
+    Then a confirmation toast "Eating Out updated" is shown
+    When the user opens the account for "Rename Owner"
+    Then the transaction "Eating Out" is listed
+    And the transaction "Dining" is no longer listed
+
   Scenario: Deleting a category leaves past transactions alone
     Given a "CHEQUING" account exists for "History Owner"
     When the user opens the account for "History Owner"
