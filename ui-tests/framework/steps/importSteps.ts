@@ -25,6 +25,38 @@ When("the user chooses a CSV file with {int} rows to import", async function (th
   await panel.chooseFile(buildCsv(rowCount));
 });
 
+/**
+ * Holds back history requests limited to a date range, which is how the page loads "This month".
+ * Importing switches to "All time", so a held request then belongs to the view the user has left.
+ */
+When("the current month's history is slow to load", async function (this: BloomWorld) {
+  const isMonthHistory = (url: URL) =>
+    /\/accounts\/[^/]+\/transactions$/.test(url.pathname) && url.searchParams.has("start");
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  let heldRequestCount = 0;
+
+  await this.page.route(isMonthHistory, async (route) => {
+    heldRequestCount += 1;
+    await released;
+    await route.continue();
+  });
+
+  this.releaseHeldHistoryRequest = async () => {
+    expect(heldRequestCount).toBeGreaterThan(0);
+    const reply = this.page.waitForResponse((response) => isMonthHistory(new URL(response.url())));
+    release();
+    await (await reply).finished();
+    // Nothing on the page shows that a reply was ignored, so give it time to have been drawn.
+    await this.page.waitForTimeout(1000);
+  };
+});
+
+When("the slow history request finally finishes", async function (this: BloomWorld) {
+  if (!this.releaseHeldHistoryRequest) throw new Error("No history request is being held back.");
+  await this.releaseHeldHistoryRequest();
+});
+
 When("the user confirms the import", async function (this: BloomWorld) {
   await new ImportPanel(this.page).confirmImport();
 });
