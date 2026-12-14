@@ -221,6 +221,18 @@
       "value": "@Splits",
       "category": "feature",
       "description": "Tests related to splitting a transaction across categories"
+    },
+    {
+      "name": "Categories",
+      "value": "@Categories",
+      "category": "feature",
+      "description": "Tests related to adding, changing and deleting categories"
+    },
+    {
+      "name": "ManualEntries",
+      "value": "@ManualEntries",
+      "category": "feature",
+      "description": "Tests related to assets and liabilities held outside Bloom"
     }
   ]
 }
