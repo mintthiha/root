@@ -30,8 +30,7 @@ Feature: Editing, Deleting and Splitting Transactions
     Then a confirmation toast "This change would overdraw the account" is shown
     And the available balance shows "$100.00"
 
-  # Known Bloom bug: saving an edit drops the seconds, which can move a transaction before the deposit that paid for it. Remove @Pending once it is fixed.
-  @Smoke @TransactionEdit @Pending
+  @Smoke @TransactionEdit
   Scenario: Editing a transfer updates both accounts
     Given a "CHEQUING" account exists for "Other Owner"
     When the user opens the account for "Changes Owner"
@@ -43,8 +42,7 @@ Feature: Editing, Deleting and Splitting Transactions
     And the user opens the account for "Other Owner"
     Then the available balance shows "$350.00"
 
-  # Known Bloom bug: the reload after the save uses the old filter. Remove @Pending once it is fixed.
-  @TransactionEdit @Pending
+  @TransactionEdit
   Scenario: Changing the filter while an edit is saving keeps the new filter's results
     When the user opens the account for "Changes Owner"
     And the user deposits 600 with description "Big pay"
@@ -58,8 +56,7 @@ Feature: Editing, Deleting and Splitting Transactions
     And the transaction "Car repair" is listed
     And the transaction "Big pay" is no longer listed
 
-  # Known Bloom bug: saving an edit clears the description. Remove @Pending once it is fixed.
-  @TransactionEdit @Import @Pending
+  @TransactionEdit @Import
   Scenario: Editing an imported transaction keeps its description
     When the user opens the account for "Changes Owner"
     And the user chooses this CSV file to import:
