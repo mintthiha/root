@@ -217,6 +217,18 @@ public class AccountSteps {
         ctx.setLastResponse(response);
     }
 
+    @When("the second account is deleted")
+    public void theSecondAccountIsDeleted() {
+        Response response = RestAssured
+            .given(baseRequest())
+            .when()
+                .delete(ApiConfig.ACCOUNTS_PATH + "/" + ctx.getString("secondAccountId"))
+            .then()
+                .extract().response();
+        assertThat(response.statusCode(), is(204));
+        ctx.setLastResponse(response);
+    }
+
     @When("the account nickname is updated to {string}")
     public void theAccountNicknameIsUpdatedTo(String nickname) {
         String id = ctx.getString("accountId");

@@ -185,6 +185,24 @@
       "value": "@ImportUndo",
       "category": "feature",
       "description": "Tests related to undoing a CSV import"
+    },
+    {
+      "name": "UserData",
+      "value": "@UserData",
+      "category": "feature",
+      "description": "Tests related to the user's data as a whole"
+    },
+    {
+      "name": "Export",
+      "value": "@Export",
+      "category": "feature",
+      "description": "Tests related to downloading a copy of the user's data"
+    },
+    {
+      "name": "AccountDeletion",
+      "value": "@AccountDeletion",
+      "category": "feature",
+      "description": "Tests related to permanently deleting a user's Bloom account"
     }
   ]
 }

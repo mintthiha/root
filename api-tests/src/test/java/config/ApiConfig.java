@@ -22,6 +22,7 @@ public class ApiConfig {
     public static final String SUBSCRIPTIONS_PATH = "/api/subscriptions";
     public static final String AUTO_CATEGORIZE_PATH = "/api/auto-categorize";
     public static final String CREDENTIALS_AUTH_PATH = "/api/credentials-auth";
+    public static final String USER_DATA_PATH = "/api/user-data";
 
     private ApiConfig() {}
 }

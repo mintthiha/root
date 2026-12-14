@@ -23,6 +23,10 @@ export class BloomWorld extends World {
   };
   /** Lets a held-back history request finish, and waits for its reply. Set by the step that holds it. */
   releaseHeldHistoryRequest?: () => Promise<void>;
+  downloadedFile?: {
+    name: string;
+    contents: string;
+  };
   savedProfile?: {
     firstName: string;
     lastName: string;
