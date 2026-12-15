@@ -41,6 +41,14 @@ Feature: Monthly Review and Year Recap
     Then a confirmation toast "Dining set to $250.00 for November" is shown
     And the review offers to change "November: $250.00"
 
+  Scenario: The rollover hint counts overspending in earlier months
+    Given the user has last year's transactions and a "Groceries" budget of 200
+    When the user opens the review of "2025-10"
+    And the user goes to the review step "Budgets"
+    Then the review step shows "$50.00 unspent — starts fresh in November"
+    When the user turns on rollover in the review
+    Then the review step shows "$150.00 overspend comes out of November"
+
   Scenario: A goal shows what was added this month
     Given a "SAVINGS" account exists for "Trip Owner"
     When the user opens the account for "Trip Owner"
@@ -89,9 +97,6 @@ Feature: Monthly Review and Year Recap
     When the user opens the recap of 2019
     Then the review step shows "Nothing recorded in 2019 yet"
 
-  # Known Bloom bug: the recap checks goals against today's balance, so every past year claims
-  # today's goals. Remove @Pending once it is fixed.
-  @Pending
   Scenario: A goal reached this year is not credited to last year
     Given the user has last year's transactions and a "Groceries" budget of 200
     When the user visits the goals page

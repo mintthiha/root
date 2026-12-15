@@ -122,6 +122,20 @@ Feature: Monthly Review and Year Recap
       | budgets[0].limit          | 450.0 |
       | budgets[0].nextMonthLimit | 300.0 |
 
+  Scenario: The review says what turning on rollover would really carry
+    Given a chequing account exists for "Review Rollover Owner"
+    And there is a budget for "Groceries"
+    And these transactions are recorded:
+      | type       | amount  | category  | merchant   | date                 |
+      | deposit    | 1000.00 | Salary    | Employer   | 2025-09-01T16:00:00Z |
+      | withdrawal | 400.00  | Groceries | Superstore | 2025-09-05T16:00:00Z |
+      | withdrawal | 250.00  | Groceries | Superstore | 2025-10-05T16:00:00Z |
+    When the review of "2025-10" is opened
+    Then the review shows:
+      | budgets[0].rolloverEnabled      | false |
+      | budgets[0].remaining            | 50.0  |
+      | budgets[0].carryOutWithRollover | -50.0 |
+
   Scenario: A goal shows what was added this month
     Given a chequing account exists for "Review Goal Owner"
     And the account has been funded with 500.00
@@ -195,16 +209,17 @@ Feature: Monthly Review and Year Recap
       | biggestExpense.amount         | 600.0      |
       | reviewsCompleted              | 1          |
 
-  # Known Bloom bug: the recap checks goals against today's balance, so every past year claims
-  # today's goals. Remove @Pending once it is fixed.
-  @Pending
-  Scenario: A goal reached this year is not credited to an earlier year
+  Scenario: A goal is credited to the year it was reached in, and to no other
     Given a chequing account exists for "Recap Goal Owner"
     And the account has been funded with 500.00
     And a savings goal named "Trip" exists for the account with target amount 400.00
     When the recap of 2025 is opened
     Then the review shows:
       | goalsReached.size() | 0 |
+    When the recap of this year is opened
+    Then the review shows:
+      | goalsReached.size() | 1    |
+      | goalsReached[0]     | Trip |
 
   @Validation
   Scenario Outline: A request for <what> is rejected
@@ -220,8 +235,10 @@ Feature: Monthly Review and Year Recap
       | a two-digit year  | year?year=25&timeZone=UTC             | year must be a four-digit year       |
       | the year 1999     | year?year=1999&timeZone=UTC           | year must be a four-digit year       |
 
-  # Known Bloom bug: this answers "Internal server error". Remove @Pending once it is fixed.
-  @Pending @Validation
+  @Validation
   Scenario: A month in the year 0 is rejected
     When the review path "monthly?month=0000-01&timeZone=UTC" is opened
+    Then the response status is 400
+    And the error message is "month must be between 2000-01 and 2100-12"
+    When the review of "0000-01" is finished
     Then the response status is 400

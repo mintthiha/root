@@ -51,27 +51,26 @@ Feature: Activity Log
     When the user refreshes the activity
     Then the activity summary is "Showing 1–3 of 3 events"
 
-  # Known Bloom bug: the page shows "CATEGORY_CREATED". Remove @Pending once it is fixed.
-  @Pending
-  Scenario: A category change is described in words
+  Scenario: A category change is described in words and has its own filter
     When the user visits the categories page
     And the user creates an "Expense" category named "Pets"
     And the user visits the activity page
     Then activity row 1 shows "Category created" and "Pets"
+    When the user filters the activity by the category "Categories"
+    Then the activity summary is "Showing 1–1 of 1 event"
 
-  # Known Bloom bug: the dates are read as UTC days, but the list shows local times. Remove @Pending
-  # once it is fixed.
-  @Pending @FarFromUtc
+  @FarFromUtc
   Scenario: The date filter uses the same days as the list
     Given the user has added the assets "Car"
     When the user visits the activity page
     And the user filters the activity from today to today
     Then the activity summary is "Showing 1–2 of 2 events"
 
-  # Known Bloom bug: one date on its own is ignored without a word. Remove @Pending once it is fixed.
-  @Pending
   Scenario: One date is enough to filter by
     Given the user has added the assets "Car"
     When the user visits the activity page
     And the user filters the activity from "2099-01-01"
+    Then the activity summary is "No events"
+    When the user clears the activity filters
+    And the user filters the activity up to "2000-01-01"
     Then the activity summary is "No events"

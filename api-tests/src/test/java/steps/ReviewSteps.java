@@ -69,6 +69,11 @@ public class ReviewSteps {
         theReviewIsOpenedFrom(YearMonth.now(ZoneOffset.UTC).toString(), "UTC");
     }
 
+    @When("the recap of this year is opened")
+    public void theRecapOfThisYearIsOpened() {
+        theReviewPathIsOpened("year?year=" + YearMonth.now(ZoneOffset.UTC).getYear() + "&timeZone=UTC");
+    }
+
     @When("another user opens the review of {string}")
     public void anotherUserOpensTheReview(String month) {
         ctx.setLastResponse(baseRequest("api-test-" + UUID.randomUUID())

@@ -28,20 +28,22 @@ Feature: Activity Log
     And the activity log "search=WITHDREW" counts 1 events in all
     And the activity log "search=nothing like this" counts 0 events in all
 
-  Scenario: Dates narrow the log down
+  Scenario: Dates narrow the log down, one end of the range or both
     Then the activity log "start=2000-01-01&end=2100-01-01" counts 4 events in all
     And the activity log "start=2000-01-01&end=2001-01-01" counts 0 events in all
+    And the activity log "start=2000-01-01" counts 4 events in all
+    And the activity log "start=2100-01-01" counts 0 events in all
+    And the activity log "end=2000-01-01" counts 0 events in all
 
-  # Known Bloom bug: "%" and "_" match anything. Remove @Pending once it is fixed.
-  @Pending
   Scenario: Symbols are searched for as they are typed
-    Then the activity log "search=%" counts 0 events in all
+    Then the activity log "search=%25" counts 0 events in all
+    And the activity log "search=_" counts 0 events in all
+    And the activity log "search=$40" counts 1 events in all
 
-  # Known Bloom bug: category changes are logged but have no filter. Remove @Pending once it is fixed.
-  @Pending
   Scenario: Category changes have their own filter
     Given the category "Dining" is renamed to "Eating Out"
     Then the activity log "group=CATEGORY" counts 1 events in all
+    And the activity log "group=CATEGORIZATION_RULE" counts 0 events in all
 
   @RiskManagement
   Scenario: Another user sees none of it
@@ -57,4 +59,4 @@ Feature: Activity Log
       | group=UNKNOWN    |
       | action=UNKNOWN   |
       | sort=UNKNOWN     |
-      | start=2025-01-01 |
+      | start=someday    |

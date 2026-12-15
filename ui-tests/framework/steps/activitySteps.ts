@@ -47,6 +47,10 @@ When("the user filters the activity from {string}", async function (this: BloomW
   await new ActivityPage(this.page).fromInput.fill(date);
 });
 
+When("the user filters the activity up to {string}", async function (this: BloomWorld, date: string) {
+  await new ActivityPage(this.page).toInput.fill(date);
+});
+
 When("the user filters the activity from today to today", async function (this: BloomWorld) {
   const today = await this.page.evaluate(() => {
     const now = new Date();
