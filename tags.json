@@ -251,6 +251,12 @@
       "value": "@FarFromUtc",
       "category": "environment",
       "description": "Runs the browser in a time zone where today is another day than it is in UTC"
+    },
+    {
+      "name": "EastOfUtc",
+      "value": "@EastOfUtc",
+      "category": "environment",
+      "description": "Runs the browser in Pacific/Kiritimati (UTC+14), where the start of each month is still last month in UTC"
     }
   ]
 }

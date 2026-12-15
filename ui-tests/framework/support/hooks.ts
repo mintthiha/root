@@ -16,6 +16,9 @@ function buildVisitorAddress() {
   return `10.${randomOctet()}.${randomOctet()}.${randomOctet()}`;
 }
 
+/** The time zone furthest ahead of UTC (UTC+14): its first 14 hours of a month are still last month in UTC. */
+const TIME_ZONE_EAST_OF_UTC = "Pacific/Kiritimati";
+
 /** A time zone where today is another day than it is in UTC, whatever the time is now. */
 function pickTimeZoneFarFromUtc() {
   return new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
@@ -31,12 +34,17 @@ Before(async function (this: BloomWorld, scenario: ITestCaseHookParameter) {
   const testUser = buildTestUser(scenario.pickle.name);
   const isUnauthenticated = scenario.pickle.tags.some((tag) => tag.name === "@Unauthenticated");
   const isFarFromUtc = scenario.pickle.tags.some((tag) => tag.name === "@FarFromUtc");
+  const isEastOfUtc = scenario.pickle.tags.some((tag) => tag.name === "@EastOfUtc");
   this.testUser = testUser;
 
   this.browser = await chromium.launch({ headless: !headed });
   this.context = await this.browser.newContext({
     baseURL: BASE_URL,
-    timezoneId: isFarFromUtc ? pickTimeZoneFarFromUtc() : undefined,
+    timezoneId: isEastOfUtc
+      ? TIME_ZONE_EAST_OF_UTC
+      : isFarFromUtc
+        ? pickTimeZoneFarFromUtc()
+        : undefined,
     extraHTTPHeaders: isUnauthenticated ? { "X-Forwarded-For": buildVisitorAddress() } : undefined,
   });
 

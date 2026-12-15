@@ -63,9 +63,6 @@ Feature: Monthly Review and Year Recap
     Then the review shows:
       | cashFlow.spending | 0 |
 
-  # Known Bloom bug: budgets use UTC months, so one review counts a late evening purchase as October
-  # spending but leaves it out of October's budget. Remove @Pending once it is fixed.
-  @Pending
   Scenario: A late evening purchase also counts in that month's budget
     Given a chequing account exists for "Review Evening Budget Owner"
     And there is a budget for "Dining"

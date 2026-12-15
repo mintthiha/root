@@ -41,3 +41,12 @@ Feature: Category Budgets
     And the user creates a budget for category "Entertainment" with a monthly limit of 80
     And the user opens the budget "Entertainment"
     Then the budget detail heading shows "Entertainment"
+
+  @EastOfUtc
+  Scenario: A purchase early on the first of the month counts in this month's budget on both pages
+    Given the user is on the dashboard
+    And the user spent 45 on "Dining" at 1 a.m. on the first of this month, and has a budget of 300 for it
+    When the user visits the budgets page
+    Then the budget "Dining" shows "$45.00" spent
+    When the user opens the budget "Dining"
+    Then the budget detail shows "$45.00" spent
