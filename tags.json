@@ -233,6 +233,24 @@
       "value": "@ManualEntries",
       "category": "feature",
       "description": "Tests related to assets and liabilities held outside Bloom"
+    },
+    {
+      "name": "Reviews",
+      "value": "@Reviews",
+      "category": "feature",
+      "description": "Tests related to the monthly review and the year recap"
+    },
+    {
+      "name": "Activity",
+      "value": "@Activity",
+      "category": "feature",
+      "description": "Tests related to the log of what the user has done"
+    },
+    {
+      "name": "FarFromUtc",
+      "value": "@FarFromUtc",
+      "category": "environment",
+      "description": "Runs the browser in a time zone where today is another day than it is in UTC"
     }
   ]
 }

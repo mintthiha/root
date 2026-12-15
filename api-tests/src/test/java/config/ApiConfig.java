@@ -16,6 +16,8 @@ public class ApiConfig {
     public static final String BUDGETS_PATH = "/api/budgets";
     public static final String CATEGORIES_PATH = "/api/categories";
     public static final String MANUAL_ENTRIES_PATH = "/api/manual-entries";
+    public static final String REVIEWS_PATH = "/api/reviews";
+    public static final String ACTIVITY_PATH = "/api/activity";
     public static final String PROFILE_PATH = "/api/profile";
     public static final String RECURRING_PATH = "/api/recurring";
     public static final String CATEGORIZATION_RULES_PATH = "/api/categorization-rules";

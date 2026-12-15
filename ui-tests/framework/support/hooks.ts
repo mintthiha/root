@@ -16,6 +16,11 @@ function buildVisitorAddress() {
   return `10.${randomOctet()}.${randomOctet()}.${randomOctet()}`;
 }
 
+/** A time zone where today is another day than it is in UTC, whatever the time is now. */
+function pickTimeZoneFarFromUtc() {
+  return new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+}
+
 /**
  * Runs before every scenario.
  * Launches a fresh Chromium browser, creates a new context and page.
@@ -25,11 +30,13 @@ Before(async function (this: BloomWorld, scenario: ITestCaseHookParameter) {
   const headed = (this.parameters as Record<string, boolean>)?.headed ?? false;
   const testUser = buildTestUser(scenario.pickle.name);
   const isUnauthenticated = scenario.pickle.tags.some((tag) => tag.name === "@Unauthenticated");
+  const isFarFromUtc = scenario.pickle.tags.some((tag) => tag.name === "@FarFromUtc");
   this.testUser = testUser;
 
   this.browser = await chromium.launch({ headless: !headed });
   this.context = await this.browser.newContext({
     baseURL: BASE_URL,
+    timezoneId: isFarFromUtc ? pickTimeZoneFarFromUtc() : undefined,
     extraHTTPHeaders: isUnauthenticated ? { "X-Forwarded-For": buildVisitorAddress() } : undefined,
   });
 
