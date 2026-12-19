@@ -91,67 +91,57 @@ Feature: CSV Import
     Then an error message shows "Cannot import more than 500 rows at once"
     And the available balance shows "$0.00"
 
-  @Smoke @Duplicates
-  Scenario: Choosing the same file again offers nothing to import
+  Scenario: The downloaded template can be imported as it is
     Given the user is on the dashboard
-    And a "CHEQUING" account exists for "Wendy Chan"
-    When the user opens the account for "Wendy Chan"
-    And the user chooses a CSV file with 3 rows to import
-    And the user confirms the import
-    And the user chooses a CSV file with 3 rows to import
-    Then the import preview shows "Everything in this file is already imported"
-    And there is nothing to import
-    And the available balance shows "$3.00"
-
-  @Duplicates
-  Scenario: An overlapping file imports only the new rows
-    Given the user is on the dashboard
-    And a "CHEQUING" account exists for "Xavier Pelletier"
-    When the user opens the account for "Xavier Pelletier"
-    And the user chooses a CSV file with 3 rows to import
-    And the user confirms the import
-    And the user chooses a CSV file with 5 rows to import
-    Then the import preview shows "3 already imported"
-    And the import button reads "Import 2 transactions"
+    And a "CHEQUING" account exists for "Amelie Roy"
+    When the user opens the account for "Amelie Roy"
+    And the user downloads the import template
+    And the user chooses the downloaded file to import
+    Then the import button reads "Import 2 transactions"
     When the user confirms the import
-    Then the available balance shows "$5.00"
+    Then the available balance shows "$1,414.50"
 
-  @Duplicates
-  Scenario: A repeat purchase can be imported anyway
+  Scenario: Import an RBC credit card export
     Given the user is on the dashboard
-    And a "CHEQUING" account exists for "Zack Morin"
-    When the user opens the account for "Zack Morin"
-    And the user chooses a CSV file with 1 rows to import
-    And the user confirms the import
-    And the user chooses a CSV file with 1 rows to import
-    And the user chooses to import the duplicate anyway
-    Then the import button reads "Import 1 transaction"
+    And a "CREDIT" account exists for "Basil Khan"
+    When the user opens the account for "Basil Khan"
+    And the user chooses this CSV file to import:
+      """
+      "Account Type","Account Number","Transaction Date","Cheque Number","Description 1","Description 2","CAD$","USD$"
+      Visa,4500000000000000,1/15/2026,,"STARBUCKS #55 MONTREAL",,-45.00,
+      Visa,4500000000000000,1/20/2026,,"PAYMENT - THANK YOU",,20.00,
+      """
+    Then import row 1 has type "charge", merchant "Starbucks" and category "Dining"
+    And import row 2 has type "payment", merchant "—" and category "—"
     When the user confirms the import
-    Then the available balance shows "$2.00"
+    Then the balance owed shows "$25.00"
 
-  @Smoke @ImportUndo
-  Scenario: Undo an import
+  Scenario: Debits and credits count as withdrawals and deposits
     Given the user is on the dashboard
-    And a "CHEQUING" account exists for "Alma Fortin"
-    When the user opens the account for "Alma Fortin"
-    And the user deposits 200
-    And the user chooses a CSV file with 3 rows to import
+    And a "CHEQUING" account exists for "Celine Dubois"
+    When the user opens the account for "Celine Dubois"
+    And the user chooses this CSV file to import:
+      """
+      date,type,amount,description
+      2026-01-15,Credit,100.00,Refund
+      2026-01-16,DEBIT,30.00,Bank fee
+      """
     And the user confirms the import
-    Then the available balance shows "$203.00"
-    And the transaction "Generated 1" is listed
-    When the user undoes the import
-    Then a confirmation toast "Import undone — 3 transactions removed" is shown
-    And the available balance shows "$200.00"
-    And the transaction "Generated 1" is no longer listed
-    And the recent imports list is gone
+    Then the available balance shows "$70.00"
 
-  @ImportUndo
-  Scenario: Cancelling an undo keeps the import
+  @CategorizationRules
+  Scenario: A saved rule chooses the category, even over the one in the file
     Given the user is on the dashboard
-    And a "CHEQUING" account exists for "Bruno Leclerc"
-    When the user opens the account for "Bruno Leclerc"
-    And the user chooses a CSV file with 3 rows to import
-    And the user confirms the import
-    And the user starts to undo the import but cancels
-    Then the available balance shows "$3.00"
-    And the recent imports list shows "3 transactions"
+    And a "CHEQUING" account exists for "Dario Conti"
+    When the user visits the auto-categorize page
+    And the user creates a categorization rule for merchant "Corner Store" with category "Groceries"
+    And the user opens the account for "Dario Conti"
+    And the user chooses this CSV file to import:
+      """
+      date,type,amount,description,merchant,category
+      2026-01-15,deposit,100.00,Pay,,Salary
+      2026-01-16,withdrawal,12.00,Snacks,CORNER STORE,Shopping
+      """
+    Then import row 2 has type "withdrawal", merchant "CORNER STORE" and category "Groceries"
+    When the user confirms the import
+    Then the transaction category "Groceries" is visible

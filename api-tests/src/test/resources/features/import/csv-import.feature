@@ -94,95 +94,65 @@ Feature: CSV Import
     When the transaction history is fetched
     Then there are 0 transactions
 
-  @Smoke @Duplicates
-  Scenario: Importing the same file twice does not double-count it
-    Given a chequing account exists for "Wendy Chan"
-    And 3 generated transactions have been imported
-    When 3 generated transactions are imported
-    Then the response status is 200
-    And 0 transactions were imported and 3 were skipped as duplicates
-    When the account is fetched by ID
-    Then the account balance is 3.0
-
-  @Duplicates
-  Scenario: An overlapping file only adds the new transactions
-    Given a chequing account exists for "Xavier Pelletier"
-    And 3 generated transactions have been imported
-    When 5 generated transactions are imported
-    Then the response status is 200
-    And 2 transactions were imported and 3 were skipped as duplicates
-
-  @Duplicates
-  Scenario: The duplicate check flags only rows that are already on the account
-    Given a chequing account exists for "Yara Nguyen"
-    And these transactions have been imported:
-      | date       | type       | amount | description |
-      | 2026-01-15 | withdrawal | 4.50   | Coffee      |
-    When these transactions are checked for duplicates:
-      | date       | type       | amount | description |
-      | 2026-01-15 | deposit    | 4.50   | Coffee      |
-      | 2026-01-15 | withdrawal | 4.50   | COFFEE      |
-      | 2026-01-15 | withdrawal | 4.50   | Coffee      |
-      | 2026-01-16 | withdrawal | 4.50   | Coffee      |
-    Then the response status is 200
-    And only row 2 is flagged as a duplicate
-    When the transaction history is fetched
-    Then there are 1 transactions
-
-  @Duplicates
-  Scenario: A repeat purchase can be imported on purpose
-    Given a chequing account exists for "Zack Morin"
-    And these transactions have been imported:
-      | date       | type       | amount | description |
-      | 2026-01-15 | withdrawal | 4.50   | Coffee      |
+  Scenario: An import fills in net worth for the months it covers
+    Given a chequing account exists for "Elise Bouchard"
     When these transactions are imported:
-      | date       | type       | amount | description | allowDuplicate |
-      | 2026-01-15 | withdrawal | 4.50   | Coffee      | true           |
+      | date       | type       | amount | description |
+      | 2026-01-10 | deposit    | 100.00 | January pay |
+      | 2026-02-10 | deposit    | 50.00  | February pay |
+      | 2026-02-20 | withdrawal | 30.00  | Groceries   |
     Then the response status is 200
-    And 1 transactions were imported and 0 were skipped as duplicates
-    When the account is fetched by ID
-    Then the account balance is -9.0
+    And the net worth history shows:
+      | month   | totalAssets | totalDebt | netWorth |
+      | 2026-01 | 100         | 0         | 100      |
+      | 2026-02 | 120         | 0         | 120      |
 
-  @Smoke @ImportUndo
-  Scenario: Undoing an import removes only that import
-    Given a chequing account exists for "Alma Fortin"
-    And the account has been funded with 200.00
-    And 3 generated transactions have been imported
-    When the recent imports are fetched
-    Then the only recent import has 3 transactions
-    When the last import is undone
+  Scenario: Charges imported to a credit card count as debt
+    Given a "CREDIT" account is created for "Felix Arsenault"
+    When these transactions are imported:
+      | date       | type       | amount | description |
+      | 2026-01-10 | deposit    | 80.00  | Charge      |
+      | 2026-01-12 | withdrawal | 30.00  | Payment     |
     Then the response status is 200
-    And 3 transactions were removed
-    When the account is fetched by ID
-    Then the account balance is 200.0
+    And the net worth history shows:
+      | month   | totalAssets | totalDebt | netWorth |
+      | 2026-01 | 0           | 50        | -50      |
+
+  @Activity
+  Scenario: An import is logged once, not once for each transaction
+    Given a chequing account exists for "Gina Morel"
+    When 3 generated transactions are imported
+    Then the activity log "group=TRANSACTION" shows:
+      | TRANSACTION_IMPORTED | Imported 3 transactions to "Gina Morel" |
+
+  # Bloom bug: February 31 is saved as March 3, a tiny amount as $0, and a huge amount fails with a 500.
+  @Pending @Validation
+  Scenario Outline: A row with <problem> is rejected
+    Given a chequing account exists for "Hana Osman"
+    When these transactions are imported:
+      | date   | type    | amount   | description |
+      | <date> | deposit | <amount> | Bad row     |
+    Then the response status is 400
     When the transaction history is fetched
-    Then there are 1 transactions
-    When the recent imports are fetched
-    Then there are no recent imports
+    Then there are 0 transactions
 
-  @ImportUndo
-  Scenario: An undone import can be imported again
-    Given a chequing account exists for "Bruno Leclerc"
-    And 3 generated transactions have been imported
-    When the last import is undone
-    And 3 generated transactions are imported
-    Then the response status is 200
-    And 3 transactions were imported and 0 were skipped as duplicates
+    Examples:
+      | problem                       | date       | amount              |
+      | a date that does not exist    | 2026-02-31 | 10.00               |
+      | less than a cent              | 2026-01-15 | 0.001               |
+      | an amount too large to store  | 2026-01-15 | 1000000000000000.00 |
 
-  @ImportUndo
-  Scenario: An import cannot be undone twice
-    Given a chequing account exists for "Carla Diaz"
-    And 1 generated transactions have been imported
-    When the last import is undone
-    And the last import is undone
-    Then the response status is 404
-    And the error message is "Import not found"
-
-  @ImportUndo @RiskManagement
-  Scenario: Another user cannot undo the import
-    Given a chequing account exists for "Derek Poirier"
-    And 1 generated transactions have been imported
-    When another user undoes the last import
-    Then the response status is 404
-    When the account is fetched by ID
-    Then the account balance is 1.0
+  # Bloom bug: importing again overwrites a past month's net worth without its manual entries.
+  @Pending @ManualEntries
+  Scenario: Importing again keeps manual entries in past net worth
+    Given a chequing account exists for "Ivan Petrov"
+    And a manual entry is added with amount 5000.00 and date "2026-01-01"
+    And these transactions have been imported:
+      | date       | type    | amount | description |
+      | 2026-01-10 | deposit | 100.00 | First file  |
+    And a net worth snapshot is taken
+    When these transactions are imported:
+      | date       | type    | amount | description |
+      | 2026-01-11 | deposit | 1.00   | Second file |
+    And a net worth snapshot is taken
+    Then the net worth of "2026-01" is 5101.0

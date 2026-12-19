@@ -12,7 +12,7 @@
         {
           "name": "Registration with email and password",
           "api": {
-            "credentials-auth.feature": [
+            "auth/credentials-auth.feature": [
               "Register an account and sign in with it",
               "Email is not case sensitive",
               "An email can only be registered once",
@@ -23,7 +23,7 @@
             ]
           },
           "ui": {
-            "registration.feature": [
+            "auth/registration.feature": [
               "New visitor registers, creates a profile, and reaches the dashboard",
               "Passwords that do not match are rejected",
               "A password shorter than 8 characters is not submitted",
@@ -34,7 +34,7 @@
         {
           "name": "Sign-in and sign-out with email",
           "api": {
-            "credentials-auth.feature": [
+            "auth/credentials-auth.feature": [
               "Register an account and sign in with it",
               "Email is not case sensitive",
               "A wrong password is rejected",
@@ -42,7 +42,7 @@
             ]
           },
           "ui": {
-            "login.feature": [
+            "auth/login.feature": [
               "Returning user signs out and back in",
               "Signing out ends the session",
               "A wrong password is rejected",
@@ -54,7 +54,7 @@
         {
           "name": "Limits on repeated attempts",
           "api": {
-            "credentials-auth.feature": [
+            "auth/credentials-auth.feature": [
               "One visitor cannot keep registering accounts",
               "Repeated wrong passwords lock the email, even for the right password"
             ]
@@ -64,7 +64,7 @@
         {
           "name": "Remember me",
           "api": {
-            "credentials-auth.feature": [
+            "auth/credentials-auth.feature": [
               "A saved sign-in works without the password",
               "A saved sign-in is not issued for a wrong password",
               "A saved sign-in stops working once it is revoked",
@@ -72,7 +72,7 @@
             ]
           },
           "ui": {
-            "login.feature": [
+            "auth/login.feature": [
               "Remembered user signs back in without a password",
               "Forgetting a remembered user removes the saved sign-in"
             ]
@@ -81,12 +81,12 @@
         {
           "name": "Demo account",
           "api": {
-            "credentials-auth.feature": [
+            "auth/credentials-auth.feature": [
               "The demo signs a visitor into a ready-made account"
             ]
           },
           "ui": {
-            "login.feature": [
+            "auth/login.feature": [
               "Visitor tries the demo without signing in"
             ]
           }
@@ -94,12 +94,12 @@
         {
           "name": "Protection of pages and API",
           "api": {
-            "credentials-auth.feature": [
+            "auth/credentials-auth.feature": [
               "Sign-in is refused without the internal secret"
             ]
           },
           "ui": {
-            "auth.feature": [
+            "auth/auth.feature": [
               "Unauthenticated user is redirected to login"
             ]
           }
@@ -107,13 +107,13 @@
         {
           "name": "First-time profile setup",
           "api": {
-            "profile.feature": [
+            "profile/profile.feature": [
               "New user profile is initially null",
               "Save and fetch profile"
             ]
           },
           "ui": {
-            "auth.feature": [
+            "auth/auth.feature": [
               "Signed-in first-time user sees onboarding",
               "Signed-in returning user sees the dashboard",
               "Saving onboarding profile opens personalized dashboard"
@@ -133,13 +133,13 @@
         {
           "name": "Edit name, username and email",
           "api": {
-            "profile.feature": [
+            "profile/profile.feature": [
               "Save and fetch profile",
               "Duplicate usernames are rejected"
             ]
           },
           "ui": {
-            "profile.feature": [
+            "profile/profile.feature": [
               "User edits profile and sees the saved identity across the app",
               "Profile page loads the saved Prisma-backed profile",
               "Sidebar shows the saved profile name and username"
@@ -179,7 +179,7 @@
         {
           "name": "Export all data",
           "api": {
-            "user-data.feature": [
+            "profile/user-data.feature": [
               "An export contains every part of the user's data",
               "Exported amounts and dates are plain values",
               "A new user's export is empty",
@@ -189,7 +189,7 @@
             ]
           },
           "ui": {
-            "user-data.feature": [
+            "profile/user-data.feature": [
               "Download everything as JSON"
             ]
           }
@@ -198,7 +198,7 @@
           "name": "Export all transactions as CSV",
           "api": null,
           "ui": {
-            "user-data.feature": [
+            "profile/user-data.feature": [
               "Transactions downloaded as CSV can be imported into another account"
             ]
           }
@@ -206,7 +206,7 @@
         {
           "name": "Delete the Bloom account",
           "api": {
-            "user-data.feature": [
+            "profile/user-data.feature": [
               "The user's data cannot be <action> without signing in",
               "Deleting an account erases all of its data",
               "Deleting an account erases completed monthly reviews",
@@ -219,7 +219,7 @@
             ]
           },
           "ui": {
-            "user-data.feature": [
+            "profile/user-data.feature": [
               "Cancelling keeps the account",
               "Deleting the account signs the user out for good"
             ]
@@ -233,7 +233,7 @@
         {
           "name": "Open accounts of every type",
           "api": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Create a chequing account",
               "Create a savings account",
               "Create all supported account types",
@@ -241,7 +241,7 @@
             ]
           },
           "ui": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Create a chequing account",
               "Creating an account confirms with a toast and reveals the new row",
               "Create a savings account",
@@ -253,7 +253,7 @@
         {
           "name": "List accounts and view details",
           "api": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Retrieve an existing account by ID",
               "Fetching a non-existent account returns 404",
               "List all accounts returns a non-empty array",
@@ -261,7 +261,7 @@
             ]
           },
           "ui": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Account detail page shows correct info",
               "Account page has back navigation"
             ]
@@ -270,12 +270,12 @@
         {
           "name": "Nicknames",
           "api": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Update account nickname"
             ]
           },
           "ui": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Create account with nickname",
               "Edit account nickname on account detail page"
             ]
@@ -289,20 +289,20 @@
         {
           "name": "Freeze and unfreeze",
           "api": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Freeze an account",
               "Unfreeze a frozen account"
             ],
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Frozen account rejects a deposit",
               "Frozen account rejects a withdrawal"
             ],
-            "csv-import.feature": [
+            "import/csv-import.feature": [
               "A frozen account rejects imports"
             ]
           },
           "ui": {
-            "risk-management.feature": [
+            "accounts/risk-management.feature": [
               "Freeze an account",
               "Frozen account hides the transaction form",
               "Unfreeze a frozen account"
@@ -312,17 +312,17 @@
         {
           "name": "Delete and restore accounts",
           "api": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Deleting an account does not bring back money transferred to it",
               "Restoring a deleted account leaves both sides of a transfer correct"
             ]
           },
           "ui": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Delete account removes it from the dashboard",
               "Cancel account deletion keeps the account"
             ],
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Undo brings back a deleted account with its money"
             ]
           }
@@ -341,7 +341,7 @@
           "name": "Account analytics and balance history",
           "api": null,
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Analytics panel appears after a transaction",
               "Balance history and transaction type charts are visible after multiple transactions"
             ]
@@ -385,14 +385,14 @@
         {
           "name": "Deposits",
           "api": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Deposit funds into an account",
               "Cannot deposit a negative amount",
               "Cannot deposit zero"
             ]
           },
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Deposit funds into an account"
             ]
           }
@@ -400,13 +400,13 @@
         {
           "name": "Withdrawals",
           "api": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Withdraw funds from an account",
               "Cannot withdraw more than the balance"
             ]
           },
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Withdraw funds from an account",
               "Cannot withdraw more than balance"
             ]
@@ -415,14 +415,14 @@
         {
           "name": "Transfers",
           "api": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Transfer funds between two accounts",
               "Cannot transfer to a non-existent account",
               "Cannot transfer to the same account"
             ]
           },
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Transfer funds between two accounts"
             ]
           }
@@ -430,13 +430,13 @@
         {
           "name": "Account transaction history",
           "api": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Transaction history is recorded after operations",
               "Transaction category is recorded in history"
             ]
           },
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Transaction history is recorded",
               "Transaction description appears in history",
               "Transaction category appears in history"
@@ -447,7 +447,7 @@
           "name": "Filter an account's history",
           "api": {},
           "ui": {
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Changing the filter while an edit is saving keeps the new filter's results"
             ]
           }
@@ -455,7 +455,7 @@
         {
           "name": "Edit transactions and transfers",
           "api": {
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Editing an amount updates the balance and everything after it",
               "Editing the category, merchant and date",
               "An edit that would overdraw the account is rejected",
@@ -468,7 +468,7 @@
             ]
           },
           "ui": {
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Editing a transaction updates the balance",
               "Cancelling an edit changes nothing",
               "An edit that would overdraw the account shows why it failed",
@@ -480,7 +480,7 @@
         {
           "name": "Delete and restore transactions",
           "api": {
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Another user cannot change or delete a transaction",
               "A deleted transaction can be restored",
               "Deleting and restoring a transfer changes both accounts",
@@ -488,11 +488,11 @@
             ]
           },
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Delete a transaction updates the account balance",
               "Cancel transaction deletion keeps the transaction"
             ],
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Undo brings back a deleted transaction"
             ]
           }
@@ -500,7 +500,7 @@
         {
           "name": "Split a transaction across categories",
           "api": {
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "A split transaction counts towards each of its categories",
               "Removing a split goes back to the transaction's own category",
               "A split must add up to the transaction",
@@ -509,7 +509,7 @@
             ]
           },
           "ui": {
-            "transaction-changes.feature": [
+            "transactions/transaction-changes.feature": [
               "Splitting a transaction, then removing the split",
               "A split that does not add up is refused until it is fixed"
             ]
@@ -519,7 +519,7 @@
           "name": "Transactions page across all accounts",
           "api": {},
           "ui": {
-            "transactions-explorer.feature": [
+            "transactions/transactions-explorer.feature": [
               "Transactions page loads and shows empty state when no transactions exist",
               "Transactions explorer lists transactions across all accounts",
               "Transactions explorer shows transaction details",
@@ -558,7 +558,7 @@
         {
           "name": "Import a CSV file",
           "api": {
-            "csv-import.feature": [
+            "import/csv-import.feature": [
               "Importing transactions updates the balance and history",
               "Balances follow transaction dates, not the order of the file",
               "Imported history may take an account below zero",
@@ -566,54 +566,106 @@
               "An import with no rows is rejected",
               "An import of 500 rows is accepted",
               "An import of more than 500 rows is rejected",
-              "Another user cannot import into the account"
+              "Another user cannot import into the account",
+              "A row with <problem> is rejected"
             ]
           },
           "ui": {
-            "csv-import.feature": [
+            "import/csv-import.feature": [
               "Import a CSV file into an account",
               "Import an RBC bank export",
               "Imported transactions stay listed when an older request finishes last",
               "Rows with errors are flagged and left out",
               "A file with no transactions is rejected",
-              "A file with more than 500 rows is refused"
+              "A file with more than 500 rows is refused",
+              "The downloaded template can be imported as it is",
+              "Import an RBC credit card export",
+              "Debits and credits count as withdrawals and deposits"
             ]
           }
         },
         {
+          "name": "Preview and correct rows before importing",
+          "api": null,
+          "ui": {
+            "import/preview.feature": [
+              "The category and merchant can be corrected before importing",
+              "Cancelling a correction keeps what was in the file",
+              "A long file is previewed ten rows at a time and imported whole"
+            ]
+          }
+        },
+        {
+          "name": "AI category suggestions in the preview",
+          "api": {},
+          "ui": {
+            "import/preview.feature": [
+              "The AI suggests a category for a merchant without one",
+              "A file can still be imported when the AI is unavailable"
+            ]
+          },
+          "note": "UI: the AI's answer is faked. API: no scenario calls the suggestion stream."
+        },
+        {
           "name": "Spot duplicate transactions",
           "api": {
-            "csv-import.feature": [
+            "import/duplicates.feature": [
               "Importing the same file twice does not double-count it",
               "An overlapping file only adds the new transactions",
               "The duplicate check flags only rows that are already on the account",
-              "A repeat purchase can be imported on purpose"
+              "A repeat purchase can be imported on purpose",
+              "A transaction entered by hand is recognised in an import",
+              "Identical purchases in one file are all imported",
+              "Only as many repeats are skipped as the account already has",
+              "A deleted transaction can be imported again",
+              "Another user cannot check the account for duplicates"
             ]
           },
           "ui": {
-            "csv-import.feature": [
+            "import/duplicates.feature": [
               "Choosing the same file again offers nothing to import",
               "An overlapping file imports only the new rows",
-              "A repeat purchase can be imported anyway"
+              "A repeat purchase can be imported anyway",
+              "A duplicate can be skipped after all",
+              "Duplicates are still skipped when the preview cannot check for them"
             ]
           }
         },
         {
           "name": "Undo an import",
           "api": {
-            "csv-import.feature": [
+            "import/undo.feature": [
               "Undoing an import removes only that import",
               "An undone import can be imported again",
               "An import cannot be undone twice",
-              "Another user cannot undo the import"
+              "Another user cannot undo the import",
+              "Only the five latest imports are listed, newest first",
+              "Undoing an import skips a transaction that was already deleted",
+              "An import with an invalid id cannot be undone",
+              "Another user cannot see the recent imports"
             ]
           },
           "ui": {
-            "csv-import.feature": [
+            "import/undo.feature": [
               "Undo an import",
               "Cancelling an undo keeps the import"
             ]
           }
+        },
+        {
+          "name": "Imports fill in past net worth",
+          "api": {
+            "import/csv-import.feature": [
+              "An import fills in net worth for the months it covers",
+              "Charges imported to a credit card count as debt",
+              "Importing again keeps manual entries in past net worth"
+            ],
+            "import/undo.feature": [
+              "Undoing an import also undoes its net worth history"
+            ]
+          },
+          "ui": null,
+          "note": "API: two scenarios are @Pending because of bugs in Bloom."
         }
       ]
     },
@@ -624,7 +676,7 @@
           "name": "List and add categories",
           "api": {},
           "ui": {
-            "categories.feature": [
+            "categories/categories.feature": [
               "A new user starts with Bloom's own categories",
               "A new expense category is offered for withdrawals only",
               "A new income category is offered for deposits only",
@@ -637,7 +689,7 @@
         {
           "name": "Rename and restyle categories",
           "api": {
-            "categories.feature": [
+            "categories/categories.feature": [
               "Renaming a category renames it everywhere it is used",
               "Renaming a category renames it inside split transactions",
               "A transaction restored after a rename has the new name",
@@ -646,7 +698,7 @@
             ]
           },
           "ui": {
-            "categories.feature": [
+            "categories/categories.feature": [
               "Renaming a category and changing its icon",
               "Renaming a category renames it on past transactions"
             ]
@@ -656,7 +708,7 @@
           "name": "Delete categories",
           "api": {},
           "ui": {
-            "categories.feature": [
+            "categories/categories.feature": [
               "Deleting a category leaves past transactions alone",
               "Cancelling a deletion keeps the category"
             ]
@@ -666,7 +718,7 @@
           "name": "Search and filter categories",
           "api": null,
           "ui": {
-            "categories.feature": [
+            "categories/categories.feature": [
               "Searching and filtering the list"
             ]
           }
@@ -674,7 +726,7 @@
         {
           "name": "Categorization rules",
           "api": {
-            "categorization-rules.feature": [
+            "categories/categorization-rules.feature": [
               "Save a rule and see it in the list",
               "Saving a rule for an existing merchant updates its category",
               "Rename a rule's merchant and category, then delete it",
@@ -687,7 +739,7 @@
             ]
           },
           "ui": {
-            "auto-categorize.feature": [
+            "categories/auto-categorize.feature": [
               "Auto-categorize page shows empty state when no rules exist",
               "Auto-categorize page is reachable from the dashboard",
               "Create a categorization rule",
@@ -703,14 +755,23 @@
           "ui": {}
         },
         {
-          "name": "Rules fill in categories on import and entry",
+          "name": "Rules fill in categories on import",
+          "api": null,
+          "ui": {
+            "import/csv-import.feature": [
+              "A saved rule chooses the category, even over the one in the file"
+            ]
+          }
+        },
+        {
+          "name": "Rules fill in categories on entry",
           "api": null,
           "ui": {}
         },
         {
           "name": "AI category suggestions",
           "api": {
-            "auto-categorize.feature": [
+            "categories/auto-categorize.feature": [
               "AI suggests an allowed category for each merchant"
             ]
           },
@@ -720,7 +781,7 @@
         {
           "name": "AI category suggestions: input checks",
           "api": {
-            "auto-categorize.feature": [
+            "categories/auto-categorize.feature": [
               "Requesting suggestions without authentication is rejected",
               "Requesting suggestions with a missing merchants field is rejected",
               "Requesting suggestions with an empty merchants list is rejected",
@@ -738,7 +799,7 @@
         {
           "name": "Create, change and delete budgets",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Save, list, and delete a budget",
               "Budget monthly limit can be updated",
               "Multiple budgets can be created and listed together",
@@ -747,14 +808,14 @@
             ]
           },
           "ui": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Budgets page shows empty state when no budgets exist",
               "Budgets page is reachable from the dashboard",
               "Create a category budget",
               "Budgets page shows multiple budgets",
               "Delete a category budget"
             ],
-            "dashboard.feature": [
+            "dashboard/dashboard.feature": [
               "User saves and deletes a budget"
             ]
           }
@@ -762,12 +823,12 @@
         {
           "name": "Spending, remaining and over-budget state",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Budget list includes current spending"
             ]
           },
           "ui": {
-            "dashboard.feature": [
+            "dashboard/dashboard.feature": [
               "Budget shows over-budget state"
             ]
           }
@@ -775,15 +836,15 @@
         {
           "name": "Budget detail page and activity",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "A budget's activity agrees with the budget list about a late evening purchase"
             ]
           },
           "ui": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Opening a budget navigates to its detail page"
             ],
-            "dashboard.feature": [
+            "dashboard/dashboard.feature": [
               "Budget detail page shows monthly activity breakdown"
             ]
           }
@@ -791,7 +852,7 @@
         {
           "name": "Months follow the user's time zone",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "A budget counts a late evening purchase in the month it happened for the user",
               "A budget still counts by UTC months for someone in UTC",
               "A budget's activity agrees with the budget list about a late evening purchase",
@@ -799,7 +860,7 @@
             ]
           },
           "ui": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "A purchase early on the first of the month counts in this month's budget on both pages"
             ]
           }
@@ -807,7 +868,7 @@
         {
           "name": "Move money between budgets",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Moving money between budgets changes what both have available",
               "Money is moved in the chosen month only",
               "More than a budget has left cannot be moved",
@@ -820,7 +881,7 @@
             ]
           },
           "ui": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Only the money a budget has left can be moved"
             ]
           }
@@ -828,7 +889,7 @@
         {
           "name": "Rollover into the next month",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "Rollover carries what was left, or overspent, into the next month",
               "Rollover can only be on or off"
             ]
@@ -838,12 +899,12 @@
         {
           "name": "Change the limit for one month",
           "api": {
-            "reviews.feature": [
+            "reviews/reviews.feature": [
               "Budgets show how they did, and a new limit changes the next month only"
             ]
           },
           "ui": {
-            "review.feature": [
+            "reviews/review.feature": [
               "A budget's next month is planned from the review"
             ]
           }
@@ -851,7 +912,7 @@
         {
           "name": "Restore a deleted budget",
           "api": {
-            "budgets.feature": [
+            "budgets/budgets.feature": [
               "A deleted budget can be restored",
               "A deleted budget cannot be restored over a newer one for the same category"
             ]
@@ -866,7 +927,7 @@
         {
           "name": "Create recurring rules",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "Create and list recurring rule with account metadata",
               "Recurring list requires authentication",
               "Recurring rule validates required name",
@@ -875,7 +936,7 @@
             ]
           },
           "ui": {
-            "recurring-transactions.feature": [
+            "recurring/recurring-transactions.feature": [
               "Create recurring withdrawal rule",
               "Create recurring deposit rule",
               "Recurring rule requires a name"
@@ -885,12 +946,12 @@
         {
           "name": "Edit recurring rules",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "Update, pause, resume, and delete recurring rule"
             ]
           },
           "ui": {
-            "recurring-transactions.feature": [
+            "recurring/recurring-transactions.feature": [
               "Edit recurring rule",
               "Cancel recurring rule edit"
             ]
@@ -899,12 +960,12 @@
         {
           "name": "Pause and resume rules",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "Update, pause, resume, and delete recurring rule"
             ]
           },
           "ui": {
-            "recurring-transactions.feature": [
+            "recurring/recurring-transactions.feature": [
               "Pause and resume recurring rule"
             ]
           }
@@ -912,13 +973,13 @@
         {
           "name": "Delete recurring rules",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "Update, pause, resume, and delete recurring rule",
               "A deleted rule stops running until it is restored"
             ]
           },
           "ui": {
-            "recurring-transactions.feature": [
+            "recurring/recurring-transactions.feature": [
               "Delete recurring rule after confirmation"
             ]
           }
@@ -926,7 +987,7 @@
         {
           "name": "Restore a deleted rule",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "A deleted rule stops running until it is restored",
               "A rule that is not deleted cannot be restored"
             ]
@@ -936,14 +997,14 @@
         {
           "name": "Apply due payments",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "Apply due recurring deposit creates a normal transaction",
               "Apply due recurring withdrawal reports insufficient funds",
               "A monthly rule on the 31st runs on the last day of shorter months"
             ]
           },
           "ui": {
-            "recurring-transactions.feature": [
+            "recurring/recurring-transactions.feature": [
               "Apply due recurring deposit"
             ]
           }
@@ -951,7 +1012,7 @@
         {
           "name": "Skip missed payments",
           "api": {
-            "recurring.feature": [
+            "recurring/recurring.feature": [
               "Skipping missed payments moves the rule on without touching the balance",
               "A rule with nothing missed has nothing to skip",
               "Skipping past the end date stops the rule",
@@ -968,14 +1029,14 @@
         {
           "name": "Subscriptions from recurring rules",
           "api": {
-            "subscriptions.feature": [
+            "recurring/subscriptions.feature": [
               "Summary is empty with no charge history or recurring rules",
               "An active withdrawal rule with a merchant surfaces as a rule-based subscription",
               "Fetching the subscriptions summary requires authentication"
             ]
           },
           "ui": {
-            "subscriptions.feature": [
+            "recurring/subscriptions.feature": [
               "Subscriptions page loads and shows empty state when no recurring merchants exist",
               "Subscriptions page is reachable from the dashboard",
               "Subscriptions page shows a recurring withdrawal as a subscription",
@@ -997,7 +1058,7 @@
         {
           "name": "Create, edit and delete goals",
           "api": {
-            "savings-goals.feature": [
+            "goals/savings-goals.feature": [
               "Create and list a savings goal",
               "Update and delete a savings goal",
               "Creating a goal for a nonexistent account is rejected",
@@ -1011,7 +1072,7 @@
             ]
           },
           "ui": {
-            "goals.feature": [
+            "goals/goals.feature": [
               "Goals page shows empty state when no goals exist",
               "Create a savings goal",
               "Edit a savings goal",
@@ -1022,12 +1083,12 @@
         {
           "name": "Goal progress and completion",
           "api": {
-            "savings-goals.feature": [
+            "goals/savings-goals.feature": [
               "Percentage reached reflects the linked account's live balance"
             ]
           },
           "ui": {
-            "goals.feature": [
+            "goals/goals.feature": [
               "Goal progress reflects current account balance",
               "Goal shows completed state when target is reached"
             ]
@@ -1062,7 +1123,7 @@
           "name": "App shell",
           "api": null,
           "ui": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Dashboard loads with the current app shell"
             ]
           }
@@ -1071,10 +1132,10 @@
           "name": "Personal greeting",
           "api": null,
           "ui": {
-            "auth.feature": [
+            "auth/auth.feature": [
               "Saving onboarding profile opens personalized dashboard"
             ],
-            "profile.feature": [
+            "profile/profile.feature": [
               "User edits profile and sees the saved identity across the app"
             ]
           }
@@ -1083,10 +1144,10 @@
           "name": "Summary tiles and account balances",
           "api": null,
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Dashboard stats update after account creation"
             ],
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Balance bar chart appears after creating multiple accounts"
             ]
           }
@@ -1095,7 +1156,7 @@
           "name": "Single and double layout",
           "api": null,
           "ui": {
-            "dashboard.feature": [
+            "dashboard/dashboard.feature": [
               "Dashboard view toggle persists selected layout"
             ]
           }
@@ -1108,13 +1169,13 @@
         {
           "name": "Monthly snapshot",
           "api": {
-            "accounts.feature": [
+            "accounts/accounts.feature": [
               "Monthly summary counts deposits and categorized withdrawals",
               "Monthly summary excludes transfers"
             ]
           },
           "ui": {
-            "transactions.feature": [
+            "transactions/transactions.feature": [
               "Monthly snapshot summarizes income and categorized spending",
               "Transfers are excluded from monthly income and spending"
             ]
@@ -1157,9 +1218,12 @@
         },
         {
           "name": "Net worth history",
-          "api": {},
-          "ui": {},
-          "note": "API: snapshots are only taken as setup for the data export, and the history is never read."
+          "api": {
+            "import/csv-import.feature": [
+              "An import fills in net worth for the months it covers"
+            ]
+          },
+          "ui": {}
         },
         {
           "name": "Service error page",
@@ -1174,13 +1238,13 @@
         {
           "name": "Add entries",
           "api": {
-            "manual-entries.feature": [
+            "manual-entries/manual-entries.feature": [
               "An entry dated <date> is rejected",
               "An amount too large to store is rejected"
             ]
           },
           "ui": {
-            "manual-entries.feature": [
+            "manual-entries/manual-entries.feature": [
               "The page explains itself when there is nothing yet",
               "Adding an asset and a liability works out the net",
               "An entry needs a name and an amount"
@@ -1191,7 +1255,7 @@
           "name": "Edit, delete and restore entries",
           "api": {},
           "ui": {
-            "manual-entries.feature": [
+            "manual-entries/manual-entries.feature": [
               "Editing an entry is saved",
               "Cancelling an edit changes nothing",
               "Undo brings back a deleted entry",
@@ -1203,12 +1267,12 @@
         {
           "name": "Entries count towards net worth",
           "api": {
-            "user-data.feature": [
+            "profile/user-data.feature": [
               "An export contains every part of the user's data"
             ]
           },
           "ui": {
-            "manual-entries.feature": [
+            "manual-entries/manual-entries.feature": [
               "Manual entries count towards net worth"
             ]
           }
@@ -1221,7 +1285,7 @@
         {
           "name": "Monthly totals and comparison",
           "api": {
-            "reviews.feature": [
+            "reviews/reviews.feature": [
               "The review adds up a month and compares it with the month before",
               "Each part of a split purchase counts in its own category",
               "A late evening purchase counts in the user's own month",
@@ -1233,7 +1297,7 @@
             ]
           },
           "ui": {
-            "review.feature": [
+            "reviews/review.feature": [
               "A month is reviewed step by step and then finished",
               "The review opens on last month and never goes past this month",
               "The months next to the one on screen are one click away"
@@ -1243,14 +1307,14 @@
         {
           "name": "Budgets in the review",
           "api": {
-            "reviews.feature": [
+            "reviews/reviews.feature": [
               "A late evening purchase also counts in that month's budget",
               "Budgets show how they did, and a new limit changes the next month only",
               "The review says what turning on rollover would really carry"
             ]
           },
           "ui": {
-            "review.feature": [
+            "reviews/review.feature": [
               "A budget's next month is planned from the review",
               "The rollover hint counts overspending in earlier months"
             ]
@@ -1259,12 +1323,12 @@
         {
           "name": "Goals in the review",
           "api": {
-            "reviews.feature": [
+            "reviews/reviews.feature": [
               "A goal shows what was added this month"
             ]
           },
           "ui": {
-            "review.feature": [
+            "reviews/review.feature": [
               "A goal shows what was added this month"
             ]
           }
@@ -1272,13 +1336,13 @@
         {
           "name": "Finish a review and build a streak",
           "api": {
-            "reviews.feature": [
+            "reviews/reviews.feature": [
               "Finishing reviews builds a streak, and finishing one twice changes nothing",
               "A month that has not happened yet cannot be finished"
             ]
           },
           "ui": {
-            "review.feature": [
+            "reviews/review.feature": [
               "A month is reviewed step by step and then finished"
             ]
           }
@@ -1286,14 +1350,14 @@
         {
           "name": "Year recap",
           "api": {
-            "reviews.feature": [
+            "reviews/reviews.feature": [
               "The year recap adds up the year and picks its highlights",
               "A goal is credited to the year it was reached in, and to no other",
               "A request for <what> is rejected"
             ]
           },
           "ui": {
-            "review.feature": [
+            "reviews/review.feature": [
               "The year recap shows the year's totals and highlights",
               "A year without transactions has no recap",
               "A goal reached this year is not credited to last year"
@@ -1308,7 +1372,7 @@
         {
           "name": "Read and dismiss notifications",
           "api": {
-            "notifications.feature": [
+            "notifications/notifications.feature": [
               "Mark a single notification as read",
               "Mark all notifications as read",
               "Dismiss a notification so it no longer appears",
@@ -1322,7 +1386,7 @@
         {
           "name": "Low balance alerts",
           "api": {
-            "notifications.feature": [
+            "notifications/notifications.feature": [
               "A freshly created cash account with a low balance raises a notification"
             ]
           },
@@ -1356,14 +1420,17 @@
         {
           "name": "List of what the user did",
           "api": {
-            "activity.feature": [
+            "activity/activity.feature": [
               "What the user does is logged, newest first",
               "The log can be read oldest first and one page at a time",
               "Another user sees none of it"
+            ],
+            "import/csv-import.feature": [
+              "An import is logged once, not once for each transaction"
             ]
           },
           "ui": {
-            "activity.feature": [
+            "activity/activity.feature": [
               "What the user does is listed, newest first",
               "A long log is split into pages, and a new filter starts at the first page",
               "Refreshing shows what happened since the page was opened"
@@ -1373,7 +1440,7 @@
         {
           "name": "Search and filter the log",
           "api": {
-            "activity.feature": [
+            "activity/activity.feature": [
               "Filters narrow the log down, together too",
               "Dates narrow the log down, one end of the range or both",
               "Symbols are searched for as they are typed",
@@ -1382,7 +1449,7 @@
             ]
           },
           "ui": {
-            "activity.feature": [
+            "activity/activity.feature": [
               "Searching and filtering narrow the list down until they are cleared",
               "A category change is described in words and has its own filter",
               "The date filter uses the same days as the list",

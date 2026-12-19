@@ -254,6 +254,11 @@ Then("the available balance shows {string}", async function (this: BloomWorld, b
   await expect(this.page.getByText("Available Balance").locator("..").getByText(balance)).toBeVisible();
 });
 
+/** A credit card shows what is owed on it instead of an available balance. */
+Then("the balance owed shows {string}", async function (this: BloomWorld, balance: string) {
+  await expect(this.page.getByText("Outstanding Balance").locator("..").getByText(balance)).toBeVisible();
+});
+
 /**
  * Asserts the current URL is the dashboard root.
  */

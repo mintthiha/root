@@ -8,6 +8,9 @@ export class ImportPanel {
   readonly fileInput: Locator;
   readonly importButton: Locator;
   readonly importDuplicateButton: Locator;
+  readonly skipDuplicateButton: Locator;
+  readonly previewRows: Locator;
+  readonly aiSwitch: Locator;
   readonly recentImports: Locator;
   readonly undoDialog: Locator;
 
@@ -16,6 +19,12 @@ export class ImportPanel {
     this.fileInput = page.locator('input[type="file"][accept*=".csv"]');
     this.importButton = page.getByRole("button", { name: /^Import \d+ transactions?$/ });
     this.importDuplicateButton = page.getByRole("button", { name: /^Import duplicate row \d+ anyway$/ });
+    this.skipDuplicateButton = page.getByRole("button", { name: /^Skip duplicate row \d+$/ });
+    this.previewRows = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Merchant" }) })
+      .locator("tbody tr");
+    this.aiSwitch = page.getByRole("switch", { name: "AI category suggestions" });
     this.recentImports = page.getByRole("region", { name: "Recent imports" });
     this.undoDialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
   }
@@ -32,6 +41,20 @@ export class ImportPanel {
       mimeType: "text/csv",
       buffer: Buffer.from(contents),
     });
+  }
+
+  /** Finds a cell of the preview by its row, counted from 1, and its column. */
+  previewCell(rowNumber: number, column: "type" | "category" | "merchant") {
+    const columnIndex = { type: 1, category: 3, merchant: 4 }[column];
+    return this.previewRows.nth(rowNumber - 1).getByRole("cell").nth(columnIndex);
+  }
+
+  /** Types into a cell of the preview without saving it yet. */
+  async typeInCell(rowNumber: number, column: "category" | "merchant", value: string) {
+    await this.previewCell(rowNumber, column).click();
+    const input = this.page.getByLabel(`Edit ${column}`);
+    await input.fill(value);
+    return input;
   }
 
   /** Imports the previewed rows and waits until Bloom has saved them. */

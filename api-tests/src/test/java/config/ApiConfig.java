@@ -13,6 +13,7 @@ public class ApiConfig {
             System.getenv().getOrDefault("BLOOM_API_SECRET", "local-dev-secret"));
 
     public static final String ACCOUNTS_PATH = "/api/accounts";
+    public static final String NET_WORTH_PATH = "/api/accounts/networth";
     public static final String BUDGETS_PATH = "/api/budgets";
     public static final String CATEGORIES_PATH = "/api/categories";
     public static final String MANUAL_ENTRIES_PATH = "/api/manual-entries";

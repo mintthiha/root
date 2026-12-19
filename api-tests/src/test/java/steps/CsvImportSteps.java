@@ -10,6 +10,7 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +40,15 @@ public class CsvImportSteps {
     @Given("{int} generated transactions have been imported")
     public void generatedTransactionsHaveBeenImported(int count) {
         importAsPrecondition(generateRows(count));
+    }
+
+    /** Each import covers its own year, so that no import holds duplicates of another. */
+    @Given("imports of these sizes have been made:")
+    public void importsOfTheseSizesHaveBeenMade(DataTable table) {
+        int year = 2010;
+        for (int size : table.<Integer>asLists(Integer.class).get(0)) {
+            importAsPrecondition(generateRows(size, LocalDate.of(year++, 1, 1)));
+        }
     }
 
     @When("these transactions are imported:")
@@ -73,20 +83,44 @@ public class CsvImportSteps {
         ctx.setLastResponse(postRows(ctx.getUserId(), "/import/duplicates", toRows(table)));
     }
 
+    /** A transaction entered without a date gets the current time, and Bloom compares days in UTC. */
+    @When("today's deposit of {double} described as {string} is checked for duplicates")
+    public void todaysDepositIsCheckedForDuplicates(double amount, String description) {
+        ctx.setLastResponse(postRows(ctx.getUserId(), "/import/duplicates", List.of(Map.of(
+            "date", LocalDate.now(ZoneOffset.UTC).toString(),
+            "type", "deposit",
+            "amount", amount,
+            "description", description))));
+    }
+
+    @When("another user checks a transaction for duplicates")
+    public void anotherUserChecksATransactionForDuplicates() {
+        ctx.setLastResponse(postRows(anotherUserId(), "/import/duplicates", generateRows(1)));
+    }
+
     @When("the recent imports are fetched")
     public void theRecentImportsAreFetched() {
-        ctx.setLastResponse(
-            baseRequest(ctx.getUserId()).when().get(accountPath() + "/imports").then().extract().response());
+        ctx.setLastResponse(fetchRecentImports(ctx.getUserId()));
+    }
+
+    @When("another user fetches the recent imports")
+    public void anotherUserFetchesTheRecentImports() {
+        ctx.setLastResponse(fetchRecentImports(anotherUserId()));
     }
 
     @When("the last import is undone")
     public void theLastImportIsUndone() {
-        ctx.setLastResponse(undoLastImport(ctx.getUserId()));
+        ctx.setLastResponse(undoImport(ctx.getUserId(), ctx.getString(IMPORT_BATCH_ID)));
+    }
+
+    @When("the import {string} is undone")
+    public void theImportIsUndone(String importBatchId) {
+        ctx.setLastResponse(undoImport(ctx.getUserId(), importBatchId));
     }
 
     @When("another user undoes the last import")
     public void anotherUserUndoesTheLastImport() {
-        ctx.setLastResponse(undoLastImport(anotherUserId()));
+        ctx.setLastResponse(undoImport(anotherUserId(), ctx.getString(IMPORT_BATCH_ID)));
     }
 
     @Then("{int} transactions were imported and {int} were skipped as duplicates")
@@ -123,6 +157,12 @@ public class CsvImportSteps {
         assertThat(counts, contains(count));
     }
 
+    @Then("the recent imports have these sizes:")
+    public void theRecentImportsHaveTheseSizes(DataTable table) {
+        List<Integer> sizes = ctx.getLastResponse().jsonPath().getList("transactionCount");
+        assertThat(sizes, is(table.<Integer>asLists(Integer.class).get(0)));
+    }
+
     @Then("there are no recent imports")
     public void thereAreNoRecentImports() {
         assertThat(ctx.getLastResponse().statusCode(), is(200));
@@ -150,20 +190,28 @@ public class CsvImportSteps {
                 .extract().response();
     }
 
-    private Response undoLastImport(String userId) {
+    private Response fetchRecentImports(String userId) {
+        return baseRequest(userId).when().get(accountPath() + "/imports").then().extract().response();
+    }
+
+    private Response undoImport(String userId, String importBatchId) {
         return baseRequest(userId)
             .when()
-                .delete(accountPath() + "/imports/" + ctx.getString(IMPORT_BATCH_ID))
+                .delete(accountPath() + "/imports/" + importBatchId)
             .then()
                 .extract().response();
     }
 
     /** Builds $1 deposits on consecutive days, so the same count always produces the same rows. */
     private List<Map<String, Object>> generateRows(int count) {
+        return generateRows(count, LocalDate.of(2024, 1, 1));
+    }
+
+    private List<Map<String, Object>> generateRows(int count, LocalDate firstDate) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             rows.add(Map.of(
-                "date", LocalDate.of(2024, 1, 1).plusDays(i).toString(),
+                "date", firstDate.plusDays(i).toString(),
                 "type", "deposit",
                 "amount", 1.00,
                 "description", "Generated " + (i + 1)));

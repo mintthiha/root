@@ -28,7 +28,8 @@ const SUITES = {
 /** Reads every scenario of a suite. Both suites skip @Pending scenarios, so those do not count as automated. */
 function readScenarios(directory) {
   const scenarios = [];
-  for (const file of fs.readdirSync(directory).filter((name) => name.endsWith(".feature"))) {
+  const files = fs.readdirSync(directory, { recursive: true }).filter((name) => name.endsWith(".feature"));
+  for (const file of files.map((name) => name.replaceAll("\\", "/"))) {
     let featureTags = [];
     let tags = [];
     for (const line of fs.readFileSync(path.join(directory, file), "utf8").split(/\r?\n/)) {
@@ -60,7 +61,7 @@ function readLastRun(file) {
       const hasPassed = steps.every((step) => step.result.status === "passed");
       run.total += 1;
       if (hasPassed) run.passed += 1;
-      else run.failedKeys.add(scenarioKey(path.basename(feature.uri), element.name));
+      else run.failedKeys.add(scenarioKey(feature.uri.replaceAll("\\", "/").split("features/").pop(), element.name));
     }
   }
   return run;

@@ -6,6 +6,10 @@ Two suites:
 - **`api-tests/`** — Java + Cucumber + REST Assured. Tests all API endpoints and business rules.
 - **`ui-tests/`** — Playwright + TypeScript. End-to-end browser tests against the Bloom frontend.
 
+Feature files are grouped in a folder for each area of Bloom, with the same folder names in both suites. They are in
+`api-tests/src/test/resources/features/` and `ui-tests/features/`. Put a new file in the folder of its area, and split a
+file by topic when it gets long, as `import/` does.
+
 ---
 
 ## Prerequisites
