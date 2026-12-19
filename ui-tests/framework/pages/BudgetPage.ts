@@ -7,6 +7,7 @@ export class BudgetPage {
   readonly limitInput: Locator;
   readonly saveButton: Locator;
   readonly emptyState: Locator;
+  readonly moveWindow: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -14,6 +15,7 @@ export class BudgetPage {
     this.limitInput = page.getByPlaceholder("Monthly limit");
     this.saveButton = page.getByRole("button", { name: "Save Budget" });
     this.emptyState = page.getByText("No budgets yet");
+    this.moveWindow = page.getByRole("dialog").filter({ hasText: "Move money from" });
   }
 
   metricCard(label: string): Locator {
@@ -65,6 +67,18 @@ export class BudgetPage {
       this.page.getByRole("button", { name: /^Delete$/ }).last().click(),
     ]);
     await expect(this.budgetRow(category)).not.toBeVisible();
+  }
+
+  async openMoveWindow(category: string) {
+    const card = this.page.locator(".budget-card").filter({ has: this.page.getByText(category, { exact: true }) });
+    await card.getByRole("button", { name: "Move money" }).click();
+    await expect(this.moveWindow).toBeVisible();
+  }
+
+  async moveMoney(amount: string, toCategory: string) {
+    await this.moveWindow.getByLabel("Destination envelope").selectOption({ label: toCategory });
+    await this.moveWindow.getByLabel("Amount to move").fill(amount);
+    await this.moveWindow.getByRole("button", { name: "Move", exact: true }).click();
   }
 
   async openBudgetDetail(budgetId: string) {

@@ -135,17 +135,47 @@ Feature: Category Budgets
       | available | 500.0 |
 
   @BudgetMove @Validation
-  Scenario: More than a budget has available cannot be moved
+  Scenario: More than a budget has left cannot be moved
     When a "Dining" budget is saved with monthly limit 300.00
     And a "Groceries" budget is saved with monthly limit 500.00
     And 300.01 is moved from the "Dining" budget to the "Groceries" budget
     Then the response status is 400
-    And the error message is "Only 300 is available in Dining"
+    And the error message is "Only $300.00 is left to move in Dining"
     When all budgets are listed
     Then the "Dining" budget shows:
       | available | 300.0 |
     And the "Groceries" budget shows:
       | available | 500.0 |
+
+  @BudgetMove @Regression
+  Scenario: Money that is already spent cannot be moved
+    Given a chequing account exists for "Budget Spent Owner"
+    And the account has been funded with 1000.00
+    And 249.90 is withdrawn from the account with category "Dining"
+    And a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    When 50.11 is moved from the "Dining" budget to the "Groceries" budget
+    Then the response status is 400
+    And the error message is "Only $50.10 is left to move in Dining"
+    When 50.10 is moved from the "Dining" budget to the "Groceries" budget
+    Then the response status is 200
+    When all budgets are listed
+    Then the "Dining" budget shows:
+      | remaining    | 0.0   |
+      | isOverBudget | false |
+    And the "Groceries" budget shows:
+      | available | 550.1 |
+
+  @BudgetMove @Validation
+  Scenario: An overspent budget has nothing to move
+    Given a chequing account exists for "Budget Overspent Owner"
+    And the account has been funded with 1000.00
+    And 320.00 is withdrawn from the account with category "Dining"
+    And a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    When 1.00 is moved from the "Dining" budget to the "Groceries" budget
+    Then the response status is 400
+    And the error message is "Nothing is left to move in Dining"
 
   @BudgetMove @Regression
   Scenario: Moves made at the same time cannot move the same money twice

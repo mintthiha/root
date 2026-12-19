@@ -92,3 +92,28 @@ Then(
     await expect(budgets.budgetRow(category).getByText(`of ${limit} available`)).toBeVisible();
   }
 );
+
+When("the user opens the move money window of {string}", async function (this: BloomWorld, category: string) {
+  await new BudgetPage(this.page).openMoveWindow(category);
+});
+
+When(
+  "the user moves {string} to the budget {string}",
+  async function (this: BloomWorld, amount: string, category: string) {
+    await new BudgetPage(this.page).moveMoney(amount, category);
+  }
+);
+
+Then("the move money window shows {string}", async function (this: BloomWorld, text: string) {
+  await expect(new BudgetPage(this.page).moveWindow).toContainText(text);
+});
+
+Then("the move money window is closed", async function (this: BloomWorld) {
+  await expect(new BudgetPage(this.page).moveWindow).not.toBeVisible();
+});
+
+Then("money cannot be moved", async function (this: BloomWorld) {
+  const budgets = new BudgetPage(this.page);
+  await expect(budgets.moveWindow.getByLabel("Amount to move")).toBeDisabled();
+  await expect(budgets.moveWindow.getByRole("button", { name: "Move", exact: true })).toBeDisabled();
+});
