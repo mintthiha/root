@@ -91,3 +91,76 @@ Feature: Recurring Transactions API
     When the transaction history is fetched
     Then the response status is 200
     And there are 0 transactions
+
+  @Recurring_Skip @Regression
+  Scenario: Skipping missed payments moves the rule on without touching the balance
+    Given a chequing account exists for "Recurring Skip Owner"
+    And the account has been funded with 1000.00
+    And a weekly recurring "WITHDRAWAL" rule named "Gym" with amount 50.00 first came due 15 days ago
+    When the recurring rule's missed payments are skipped
+    Then 3 missed payments were skipped
+    When recurring rules are listed
+    Then the recurring list shows "Gym" next running 21 days after it first came due
+    And the recurring list shows "Gym" as active
+    When due recurring rules are applied
+    Then the recurring apply result has 0 applied and 0 failed
+    When the account is fetched by ID
+    Then the account balance is 1000.0
+
+  @Recurring_Skip @Validation
+  Scenario: A rule with nothing missed has nothing to skip
+    Given a chequing account exists for "Recurring Nothing Missed Owner"
+    When a recurring "WITHDRAWAL" rule named "Rent" is created for the account with amount 900.00, category "Rent", frequency "MONTHLY", due in 5 days
+    And the recurring rule's missed payments are skipped
+    Then the response status is 400
+    And the error message is '"Rent" has no missed payments to skip'
+
+  @Recurring_Skip
+  Scenario: Skipping past the end date stops the rule
+    Given a chequing account exists for "Recurring Skip End Owner"
+    And a weekly recurring "WITHDRAWAL" rule named "Course fee" with amount 50.00 first came due 15 days ago and ended 2 days ago
+    When the recurring rule's missed payments are skipped
+    Then 2 missed payments were skipped
+    When recurring rules are listed
+    Then the recurring list shows "Course fee" as paused
+
+  @Recurring_Skip
+  Scenario: Another user cannot skip the missed payments
+    Given a chequing account exists for "Recurring Skip Private Owner"
+    And a weekly recurring "WITHDRAWAL" rule named "Gym" with amount 50.00 first came due 15 days ago
+    When another user skips the recurring rule's missed payments
+    Then the response status is 404
+    When the recurring rule's missed payments are skipped
+    Then 3 missed payments were skipped
+
+  @Recurring_Apply_Due @Regression
+  Scenario: A monthly rule on the 31st runs on the last day of shorter months
+    Given a chequing account exists for "Recurring Month End Owner"
+    And a monthly recurring "DEPOSIT" rule named "Month end pay" with amount 100.00 runs from "2025-01-31T15:00:00Z" to "2025-03-31T23:00:00Z"
+    When due recurring rules are applied
+    Then the response status is 200
+    When the transaction history is fetched
+    Then the transactions are dated:
+      | 2025-01-31 |
+      | 2025-02-28 |
+      | 2025-03-31 |
+
+  @Recurring_Delete
+  Scenario: A deleted rule stops running until it is restored
+    Given a chequing account exists for "Recurring Restore Owner"
+    And a due recurring "DEPOSIT" rule named "Restored salary" is created for the account with amount 900.00, category "Salary", and frequency "WEEKLY"
+    When the recurring rule is deleted
+    And due recurring rules are applied
+    Then the recurring apply result has 0 applied and 0 failed
+    When the deleted recurring rule is restored
+    Then the response status is 200
+    And the recurring rule name is "Restored salary"
+    When due recurring rules are applied
+    Then the recurring apply result has 1 applied and 0 failed
+
+  @Recurring_Delete @Validation
+  Scenario: A rule that is not deleted cannot be restored
+    Given a chequing account exists for "Recurring Not Deleted Owner"
+    And a due recurring "DEPOSIT" rule named "Live salary" is created for the account with amount 900.00, category "Salary", and frequency "WEEKLY"
+    When the deleted recurring rule is restored
+    Then the response status is 404

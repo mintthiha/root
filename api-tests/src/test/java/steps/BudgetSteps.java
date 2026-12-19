@@ -15,11 +15,20 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.oneOf;
 
 public class BudgetSteps {
 
@@ -126,6 +135,7 @@ public class BudgetSteps {
 
     @When("the saved budget is deleted")
     public void theSavedBudgetIsDeleted() {
+        ctx.set("deletedBudgetId", ctx.getString("budgetId"));
         Response response = RestAssured
             .given(baseRequest())
             .when()
@@ -133,6 +143,102 @@ public class BudgetSteps {
             .then()
                 .extract().response();
         ctx.setLastResponse(response);
+    }
+
+    @When("the deleted budget is restored")
+    public void theDeletedBudgetIsRestored() {
+        ctx.setLastResponse(RestAssured
+            .given(baseRequest())
+            .when()
+                .post(ApiConfig.BUDGETS_PATH + "/" + ctx.getString("deletedBudgetId") + "/restore")
+            .then()
+                .extract().response());
+    }
+
+    @When("rollover is turned {word} for the {string} budget")
+    public void rolloverIsTurned(String state, String category) {
+        assertThat(state, is(oneOf("on", "off")));
+        setRollover(category, state.equals("on"));
+        assertThat(ctx.getLastResponse().statusCode(), is(200));
+    }
+
+    @When("rollover is set to {string} for the {string} budget")
+    public void rolloverIsSetToText(String value, String category) {
+        setRollover(category, value);
+    }
+
+    @When("{double} is moved from the {string} budget to the {string} budget")
+    public void moneyIsMoved(double amount, String from, String to) {
+        ctx.setLastResponse(moveMoney(moveBody(budgetId(from), budgetId(to), amount)));
+    }
+
+    @When("{double} is moved from the {string} budget to the {string} budget in {string}")
+    public void moneyIsMovedInMonth(double amount, String from, String to, String month) {
+        Map<String, Object> body = moveBody(budgetId(from), budgetId(to), amount);
+        body.put("month", month);
+        ctx.setLastResponse(moveMoney(body));
+    }
+
+    @When("{double} is moved from the {string} budget to another user's budget")
+    public void moneyIsMovedToAnotherUsersBudget(double amount, String from) {
+        String otherBudgetId = RestAssured
+            .given()
+                .baseUri(ApiConfig.BASE_URL)
+                .contentType(ContentType.JSON)
+                .header("X-User-Id", "api-test-" + UUID.randomUUID())
+                .header("X-Internal-Secret", ApiConfig.INTERNAL_SECRET)
+                .body(Map.of("category", "Groceries", "monthlyLimit", 100.0))
+            .when()
+                .put(ApiConfig.BUDGETS_PATH)
+            .then()
+                .statusCode(200)
+                .extract().path("id");
+        ctx.setLastResponse(moveMoney(moveBody(budgetId(from), otherBudgetId, amount)));
+    }
+
+    /**
+     * Two tabs, or a double click. Each thread opens its connection first and then waits for the others,
+     * because slow first connections would spread the moves out and hide a race.
+     */
+    @When("{int} moves of {double} from the {string} budget to the {string} budget are made at once")
+    public void movesAreMadeAtOnce(int count, double amount, String from, String to) {
+        Map<String, Object> body = moveBody(budgetId(from), budgetId(to), amount);
+        CyclicBarrier everyoneReady = new CyclicBarrier(count);
+        ExecutorService pool = Executors.newFixedThreadPool(count);
+        try {
+            List<CompletableFuture<Integer>> moves = IntStream.range(0, count)
+                .mapToObj(i -> CompletableFuture.supplyAsync(() -> {
+                    RestAssured.given(baseRequest()).get(ApiConfig.BUDGETS_PATH);
+                    awaitOthers(everyoneReady);
+                    return moveMoney(body).statusCode();
+                }, pool))
+                .toList();
+            ctx.set("moveStatuses", moves.stream().map(CompletableFuture::join).toList());
+        } finally {
+            pool.shutdown();
+        }
+    }
+
+    @Then("only {int} of the moves succeeded")
+    public void onlySomeMovesSucceeded(int expected) {
+        List<Integer> statuses = ctx.get("moveStatuses");
+        assertThat("Statuses were " + statuses, statuses.stream().filter(status -> status == 200).count(), is((long) expected));
+    }
+
+    /** Each row is a field of the listed budget and the value it should have. */
+    @Then("the {string} budget shows:")
+    public void theBudgetShows(String category, DataTable table) {
+        Map<String, Object> budget = ctx.getLastResponse().jsonPath()
+            .param("category", category).getMap("find { it.category == category }");
+        assertThat("Budget " + category + " is not listed", budget, is(notNullValue()));
+        for (List<String> row : table.asLists()) {
+            Object actual = budget.get(row.get(0));
+            if (actual instanceof Number number) {
+                assertThat(category + " " + row.get(0), number.doubleValue(), closeTo(Double.parseDouble(row.get(1)), 0.001));
+            } else {
+                assertThat(category + " " + row.get(0), String.valueOf(actual), is(row.get(1)));
+            }
+        }
     }
 
     @Then("the budget category is {string}")
@@ -164,6 +270,49 @@ public class BudgetSteps {
             Double.compare(((Number) budget.get("currentSpending")).doubleValue(), expectedSpending) == 0
         );
         assertThat("Expected budget current spending was not found", match, is(true));
+    }
+
+    private static void awaitOthers(CyclicBarrier barrier) {
+        try {
+            barrier.await(30, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            throw new IllegalStateException("The moves could not be started together", e);
+        }
+    }
+
+    private String budgetId(String category) {
+        String id = RestAssured.given(baseRequest()).get(ApiConfig.BUDGETS_PATH)
+            .jsonPath().param("category", category).getString("find { it.category == category }.id");
+        assertThat("No budget for " + category, id, is(notNullValue()));
+        return id;
+    }
+
+    private void setRollover(String category, Object enabled) {
+        ctx.setLastResponse(RestAssured
+            .given(baseRequest())
+                .body(Map.of("enabled", enabled))
+            .when()
+                .patch(ApiConfig.BUDGETS_PATH + "/" + budgetId(category) + "/rollover")
+            .then()
+                .extract().response());
+    }
+
+    private Map<String, Object> moveBody(String fromBudgetId, String toBudgetId, double amount) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("fromBudgetId", fromBudgetId);
+        body.put("toBudgetId", toBudgetId);
+        body.put("amount", amount);
+        return body;
+    }
+
+    private Response moveMoney(Map<String, Object> body) {
+        return RestAssured
+            .given(baseRequest())
+                .body(body)
+            .when()
+                .post(ApiConfig.BUDGETS_PATH + "/move")
+            .then()
+                .extract().response();
     }
 
     private Response saveBudget(String category, double monthlyLimit) {

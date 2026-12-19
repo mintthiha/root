@@ -43,6 +43,18 @@
       "description": "Tests related to category budgets and budget details"
     },
     {
+      "name": "BudgetMove",
+      "value": "@BudgetMove",
+      "category": "feature",
+      "description": "Tests related to moving money between budgets"
+    },
+    {
+      "name": "BudgetRollover",
+      "value": "@BudgetRollover",
+      "category": "feature",
+      "description": "Tests related to carrying a budget's leftover or overspending into the next month"
+    },
+    {
       "name": "RecurringTransactions",
       "value": "@Recurring_Transactions",
       "category": "feature",
@@ -77,6 +89,12 @@
       "value": "@Recurring_Pause_Resume",
       "category": "feature",
       "description": "Tests related to pausing and resuming recurring transaction rules"
+    },
+    {
+      "name": "RecurringSkip",
+      "value": "@Recurring_Skip",
+      "category": "feature",
+      "description": "Tests related to skipping missed recurring payments without posting them"
     },
     {
       "name": "Transactions",

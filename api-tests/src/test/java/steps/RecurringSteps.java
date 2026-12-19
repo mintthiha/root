@@ -2,6 +2,8 @@ package steps;
 
 import config.ApiConfig;
 import context.ScenarioContext;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.RestAssured;
@@ -14,6 +16,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -79,6 +82,46 @@ public class RecurringSteps {
         assertThat(response.statusCode(), is(201));
         ctx.set("recurringId", response.jsonPath().getString("id"));
         ctx.setLastResponse(response);
+    }
+
+    @Given("a weekly recurring {string} rule named {string} with amount {double} first came due {int} days ago")
+    public void aWeeklyRuleFirstCameDue(String type, String name, double amount, int daysAgo) {
+        createRule(validRecurringBody(type, name, amount, "Other", "WEEKLY", -daysAgo));
+    }
+
+    @Given("a weekly recurring {string} rule named {string} with amount {double} first came due {int} days ago and ended {int} days ago")
+    public void aWeeklyRuleFirstCameDueAndEnded(String type, String name, double amount, int daysAgo, int endedDaysAgo) {
+        Map<String, Object> body = validRecurringBody(type, name, amount, "Other", "WEEKLY", -daysAgo);
+        body.put("endDate", Instant.now().minus(endedDaysAgo, ChronoUnit.DAYS).toString());
+        createRule(body);
+    }
+
+    @Given("a monthly recurring {string} rule named {string} with amount {double} runs from {string} to {string}")
+    public void aMonthlyRuleRunsFromTo(String type, String name, double amount, String start, String end) {
+        Map<String, Object> body = validRecurringBody(type, name, amount, "Other", "MONTHLY", 0);
+        body.put("startDate", start);
+        body.put("endDate", end);
+        createRule(body);
+    }
+
+    @When("the recurring rule's missed payments are skipped")
+    public void theMissedPaymentsAreSkipped() {
+        ctx.setLastResponse(skipMissed(ctx.getUserId()));
+    }
+
+    @When("another user skips the recurring rule's missed payments")
+    public void anotherUserSkipsTheMissedPayments() {
+        ctx.setLastResponse(skipMissed("api-test-" + UUID.randomUUID()));
+    }
+
+    @When("the deleted recurring rule is restored")
+    public void theDeletedRecurringRuleIsRestored() {
+        ctx.setLastResponse(RestAssured
+            .given(baseRequest())
+            .when()
+                .post(ApiConfig.RECURRING_PATH + "/" + ctx.getString("recurringId") + "/restore")
+            .then()
+                .extract().response());
     }
 
     @When("a recurring rule is created without a name")
@@ -250,6 +293,62 @@ public class RecurringSteps {
     @Then("the recurring apply failure message is {string}")
     public void theRecurringApplyFailureMessageIs(String message) {
         assertThat(ctx.getLastResponse().jsonPath().getString("failures[0].message"), is(message));
+    }
+
+    @Then("{int} missed payments were skipped")
+    public void missedPaymentsWereSkipped(int count) {
+        assertThat(ctx.getLastResponse().statusCode(), is(200));
+        assertThat(ctx.getLastResponse().jsonPath().getInt("skippedCount"), is(count));
+    }
+
+    @Then("the recurring list shows {string} next running {int} days after it first came due")
+    public void theRecurringListShowsNextRun(String name, int days) {
+        Instant expected = Instant.parse(ctx.getString("recurringStartDate")).plus(days, ChronoUnit.DAYS);
+        assertThat(Instant.parse(listedRule(name).get("nextRunAt").toString()), is(expected));
+    }
+
+    @Then("the recurring list shows {string} as {word}")
+    public void theRecurringListShowsRuleAs(String name, String state) {
+        assertThat(state, is(oneOf("active", "paused")));
+        assertThat(listedRule(name).get("active"), is(state.equals("active")));
+    }
+
+    /** Reads the transaction history, whatever its order, and compares the days of its transactions. */
+    @Then("the transactions are dated:")
+    public void theTransactionsAreDated(DataTable table) {
+        List<String> dates = ctx.getLastResponse().jsonPath().getList("effectiveAt", String.class);
+        assertThat(dates.stream().map(date -> date.substring(0, 10)).sorted().toList(), is(table.asList()));
+    }
+
+    private Map<String, Object> listedRule(String name) {
+        Map<String, Object> rule = ctx.getLastResponse().jsonPath().param("name", name).getMap("find { it.name == name }");
+        assertThat("Recurring rule " + name + " is not listed", rule, is(notNullValue()));
+        return rule;
+    }
+
+    private Response skipMissed(String userId) {
+        return RestAssured
+            .given()
+                .baseUri(ApiConfig.BASE_URL)
+                .contentType(ContentType.JSON)
+                .header("X-User-Id", userId)
+                .header("X-Internal-Secret", ApiConfig.INTERNAL_SECRET)
+            .when()
+                .post(ApiConfig.RECURRING_PATH + "/" + ctx.getString("recurringId") + "/skip-missed")
+            .then()
+                .extract().response();
+    }
+
+    private void createRule(Map<String, Object> body) {
+        Response response = RestAssured
+            .given(baseRequest())
+                .body(body)
+            .when()
+                .post(ApiConfig.RECURRING_PATH)
+            .then()
+                .extract().response();
+        assertThat(response.statusCode(), is(201));
+        ctx.set("recurringId", response.jsonPath().getString("id"));
     }
 
     private Response createRecurringRule(String type, String name, double amount, String category, String frequency, int dueInDays) {

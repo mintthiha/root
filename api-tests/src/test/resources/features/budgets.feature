@@ -100,3 +100,146 @@ Feature: Category Budgets
     Given a chequing account exists for "Budget Bad Zone Owner"
     When the budgets are listed from "Mars/Olympus"
     Then the response status is 400
+
+  @BudgetMove @Regression
+  Scenario: Moving money between budgets changes what both have available
+    When a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    And 100.00 is moved from the "Dining" budget to the "Groceries" budget
+    Then the response status is 200
+    When all budgets are listed
+    Then the "Dining" budget shows:
+      | available    | 200.0  |
+      | adjustment   | -100.0 |
+      | monthlyLimit | 300.0  |
+    And the "Groceries" budget shows:
+      | available    | 600.0 |
+      | adjustment   | 100.0 |
+      | monthlyLimit | 500.0 |
+
+  @BudgetMove
+  Scenario: Money is moved in the chosen month only
+    When a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    And 100.00 is moved from the "Dining" budget to the "Groceries" budget in "2025-10"
+    Then the response status is 200
+    When the budgets of "2025-10" are listed from "UTC"
+    Then the "Dining" budget shows:
+      | available | 200.0 |
+    And the "Groceries" budget shows:
+      | available | 600.0 |
+    When the budgets of "2025-11" are listed from "UTC"
+    Then the "Dining" budget shows:
+      | available | 300.0 |
+    And the "Groceries" budget shows:
+      | available | 500.0 |
+
+  @BudgetMove @Validation
+  Scenario: More than a budget has available cannot be moved
+    When a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    And 300.01 is moved from the "Dining" budget to the "Groceries" budget
+    Then the response status is 400
+    And the error message is "Only 300 is available in Dining"
+    When all budgets are listed
+    Then the "Dining" budget shows:
+      | available | 300.0 |
+    And the "Groceries" budget shows:
+      | available | 500.0 |
+
+  @BudgetMove @Regression
+  Scenario: Moves made at the same time cannot move the same money twice
+    When a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    And 8 moves of 300.00 from the "Dining" budget to the "Groceries" budget are made at once
+    Then only 1 of the moves succeeded
+    When all budgets are listed
+    Then the "Dining" budget shows:
+      | available | 0.0 |
+    And the "Groceries" budget shows:
+      | available | 800.0 |
+
+  @BudgetMove @Validation
+  Scenario: Money cannot be moved from a budget to itself
+    When a "Dining" budget is saved with monthly limit 300.00
+    And 100.00 is moved from the "Dining" budget to the "Dining" budget
+    Then the response status is 400
+    And the error message is "Choose two different envelopes"
+
+  @BudgetMove @Validation
+  Scenario: Money cannot be moved in a month that does not exist
+    When a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    And 100.00 is moved from the "Dining" budget to the "Groceries" budget in "2025-13"
+    Then the response status is 400
+
+  @BudgetMove
+  Scenario: Money cannot be moved to another user's budget
+    When a "Dining" budget is saved with monthly limit 300.00
+    And 100.00 is moved from the "Dining" budget to another user's budget
+    Then the response status is 404
+    When all budgets are listed
+    Then the "Dining" budget shows:
+      | available  | 300.0 |
+      | adjustment | 0.0   |
+
+  @BudgetRollover @Regression
+  Scenario: Rollover carries what was left, or overspent, into the next month
+    Given a chequing account exists for "Budget Rollover Owner"
+    And these transactions are recorded:
+      | type       | amount  | category  | merchant   | date                 |
+      | deposit    | 2000.00 | Salary    | Employer   | 2025-10-01T16:00:00Z |
+      | withdrawal | 120.00  | Dining    | Bistro     | 2025-10-10T16:00:00Z |
+      | withdrawal | 550.00  | Groceries | Superstore | 2025-10-11T16:00:00Z |
+    And a "Dining" budget is saved with monthly limit 300.00
+    And a "Groceries" budget is saved with monthly limit 500.00
+    When the budgets of "2025-11" are listed from "UTC"
+    Then the "Dining" budget shows:
+      | rolloverEnabled | false |
+      | carryIn         | 0.0   |
+      | available       | 300.0 |
+    When rollover is turned on for the "Dining" budget
+    And rollover is turned on for the "Groceries" budget
+    And the budgets of "2025-11" are listed from "UTC"
+    Then the "Dining" budget shows:
+      | rolloverEnabled | true  |
+      | carryIn         | 180.0 |
+      | available       | 480.0 |
+    And the "Groceries" budget shows:
+      | carryIn   | -50.0 |
+      | available | 450.0 |
+    When rollover is turned off for the "Dining" budget
+    And the budgets of "2025-11" are listed from "UTC"
+    Then the "Dining" budget shows:
+      | carryIn   | 0.0   |
+      | available | 300.0 |
+
+  @BudgetRollover @Validation
+  Scenario: Rollover can only be on or off
+    When a "Dining" budget is saved with monthly limit 300.00
+    And rollover is set to "yes" for the "Dining" budget
+    Then the response status is 400
+    And the error message is "enabled must be a boolean"
+
+  Scenario: A deleted budget can be restored
+    When a "Groceries" budget is saved with monthly limit 500.00
+    And the saved budget is deleted
+    And the deleted budget is restored
+    Then the response status is 200
+    When all budgets are listed
+    Then the budget list has 1 budget
+    And the "Groceries" budget shows:
+      | monthlyLimit | 500.0 |
+
+  @Validation
+  Scenario: A deleted budget cannot be restored over a newer one for the same category
+    When a "Groceries" budget is saved with monthly limit 500.00
+    And the saved budget is deleted
+    And a "Groceries" budget is saved with monthly limit 350.00
+    And the deleted budget is restored
+    Then the response status is 409
+    And the error message is "A budget for Groceries already exists"
+    When all budgets are listed
+    Then the budget list has 1 budget
+    And the "Groceries" budget shows:
+      | monthlyLimit | 350.0 |
