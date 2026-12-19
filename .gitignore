@@ -12,3 +12,6 @@ ui-tests/cucumber-report/
 # OS
 .DS_Store
 Thumbs.db
+
+# Coverage report
+coverage/report.html

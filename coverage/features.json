@@ -1,0 +1,1426 @@
+{
+  "areas": [
+    {
+      "name": "Sign-in and onboarding",
+      "features": [
+        {
+          "name": "Google sign-in",
+          "api": null,
+          "ui": {},
+          "note": "UI tests start from a ready-made session, so the Google sign-in itself never runs."
+        },
+        {
+          "name": "Registration with email and password",
+          "api": {
+            "credentials-auth.feature": [
+              "Register an account and sign in with it",
+              "Email is not case sensitive",
+              "An email can only be registered once",
+              "A password shorter than 8 characters is rejected",
+              "Registering without an email is rejected",
+              "Registering without a password is rejected",
+              "Registering with \"<email>\" is rejected"
+            ]
+          },
+          "ui": {
+            "registration.feature": [
+              "New visitor registers, creates a profile, and reaches the dashboard",
+              "Passwords that do not match are rejected",
+              "A password shorter than 8 characters is not submitted",
+              "An email that is already registered is rejected"
+            ]
+          }
+        },
+        {
+          "name": "Sign-in and sign-out with email",
+          "api": {
+            "credentials-auth.feature": [
+              "Register an account and sign in with it",
+              "Email is not case sensitive",
+              "A wrong password is rejected",
+              "An unknown email gets the same answer as a wrong password"
+            ]
+          },
+          "ui": {
+            "login.feature": [
+              "Returning user signs out and back in",
+              "Signing out ends the session",
+              "A wrong password is rejected",
+              "An unknown email gets the same message as a wrong password",
+              "Signed-in user is sent away from the login page"
+            ]
+          }
+        },
+        {
+          "name": "Limits on repeated attempts",
+          "api": {
+            "credentials-auth.feature": [
+              "One visitor cannot keep registering accounts",
+              "Repeated wrong passwords lock the email, even for the right password"
+            ]
+          },
+          "ui": null
+        },
+        {
+          "name": "Remember me",
+          "api": {
+            "credentials-auth.feature": [
+              "A saved sign-in works without the password",
+              "A saved sign-in is not issued for a wrong password",
+              "A saved sign-in stops working once it is revoked",
+              "An unknown saved sign-in is rejected"
+            ]
+          },
+          "ui": {
+            "login.feature": [
+              "Remembered user signs back in without a password",
+              "Forgetting a remembered user removes the saved sign-in"
+            ]
+          }
+        },
+        {
+          "name": "Demo account",
+          "api": {
+            "credentials-auth.feature": [
+              "The demo signs a visitor into a ready-made account"
+            ]
+          },
+          "ui": {
+            "login.feature": [
+              "Visitor tries the demo without signing in"
+            ]
+          }
+        },
+        {
+          "name": "Protection of pages and API",
+          "api": {
+            "credentials-auth.feature": [
+              "Sign-in is refused without the internal secret"
+            ]
+          },
+          "ui": {
+            "auth.feature": [
+              "Unauthenticated user is redirected to login"
+            ]
+          }
+        },
+        {
+          "name": "First-time profile setup",
+          "api": {
+            "profile.feature": [
+              "New user profile is initially null",
+              "Save and fetch profile"
+            ]
+          },
+          "ui": {
+            "auth.feature": [
+              "Signed-in first-time user sees onboarding",
+              "Signed-in returning user sees the dashboard",
+              "Saving onboarding profile opens personalized dashboard"
+            ]
+          }
+        },
+        {
+          "name": "Onboarding checklist",
+          "api": null,
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "Profile and settings",
+      "features": [
+        {
+          "name": "Edit name, username and email",
+          "api": {
+            "profile.feature": [
+              "Save and fetch profile",
+              "Duplicate usernames are rejected"
+            ]
+          },
+          "ui": {
+            "profile.feature": [
+              "User edits profile and sees the saved identity across the app",
+              "Profile page loads the saved Prisma-backed profile",
+              "Sidebar shows the saved profile name and username"
+            ]
+          }
+        },
+        {
+          "name": "Notification preferences",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Income, pay cycle and financial goal",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Display currency and exchange rates",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Theme, accent colour and visual style",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Hide cents and privacy mode",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Profile glance stats",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Export all data",
+          "api": {
+            "user-data.feature": [
+              "An export contains every part of the user's data",
+              "Exported amounts and dates are plain values",
+              "A new user's export is empty",
+              "Deleted items are left out of the export",
+              "An export never contains another user's data",
+              "The user's data cannot be <action> without signing in"
+            ]
+          },
+          "ui": {
+            "user-data.feature": [
+              "Download everything as JSON"
+            ]
+          }
+        },
+        {
+          "name": "Export all transactions as CSV",
+          "api": null,
+          "ui": {
+            "user-data.feature": [
+              "Transactions downloaded as CSV can be imported into another account"
+            ]
+          }
+        },
+        {
+          "name": "Delete the Bloom account",
+          "api": {
+            "user-data.feature": [
+              "The user's data cannot be <action> without signing in",
+              "Deleting an account erases all of its data",
+              "Deleting an account erases completed monthly reviews",
+              "A bank account deleted earlier cannot be restored afterwards",
+              "Deleting an account leaves other users' data alone",
+              "Deleting an account with no data succeeds",
+              "A deleted user can no longer sign in",
+              "A deleted user's saved sign-in stops working",
+              "A deleted user's email can be registered again"
+            ]
+          },
+          "ui": {
+            "user-data.feature": [
+              "Cancelling keeps the account",
+              "Deleting the account signs the user out for good"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "features": [
+        {
+          "name": "Open accounts of every type",
+          "api": {
+            "accounts.feature": [
+              "Create a chequing account",
+              "Create a savings account",
+              "Create all supported account types",
+              "Cannot create account without an owner name"
+            ]
+          },
+          "ui": {
+            "accounts.feature": [
+              "Create a chequing account",
+              "Creating an account confirms with a toast and reveals the new row",
+              "Create a savings account",
+              "Create additional supported account types",
+              "Cannot create account with empty name"
+            ]
+          }
+        },
+        {
+          "name": "List accounts and view details",
+          "api": {
+            "accounts.feature": [
+              "Retrieve an existing account by ID",
+              "Fetching a non-existent account returns 404",
+              "List all accounts returns a non-empty array",
+              "List all accounts includes both chequing and savings accounts"
+            ]
+          },
+          "ui": {
+            "accounts.feature": [
+              "Account detail page shows correct info",
+              "Account page has back navigation"
+            ]
+          }
+        },
+        {
+          "name": "Nicknames",
+          "api": {
+            "accounts.feature": [
+              "Update account nickname"
+            ]
+          },
+          "ui": {
+            "accounts.feature": [
+              "Create account with nickname",
+              "Edit account nickname on account detail page"
+            ]
+          }
+        },
+        {
+          "name": "Account colour and icon",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Freeze and unfreeze",
+          "api": {
+            "accounts.feature": [
+              "Freeze an account",
+              "Unfreeze a frozen account"
+            ],
+            "transactions.feature": [
+              "Frozen account rejects a deposit",
+              "Frozen account rejects a withdrawal"
+            ],
+            "csv-import.feature": [
+              "A frozen account rejects imports"
+            ]
+          },
+          "ui": {
+            "risk-management.feature": [
+              "Freeze an account",
+              "Frozen account hides the transaction form",
+              "Unfreeze a frozen account"
+            ]
+          }
+        },
+        {
+          "name": "Delete and restore accounts",
+          "api": {
+            "accounts.feature": [
+              "Deleting an account does not bring back money transferred to it",
+              "Restoring a deleted account leaves both sides of a transfer correct"
+            ]
+          },
+          "ui": {
+            "accounts.feature": [
+              "Delete account removes it from the dashboard",
+              "Cancel account deletion keeps the account"
+            ],
+            "transaction-changes.feature": [
+              "Undo brings back a deleted account with its money"
+            ]
+          }
+        },
+        {
+          "name": "Filter, sort, pin, hide and reorder accounts",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Accounts treemap",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Account analytics and balance history",
+          "api": null,
+          "ui": {
+            "transactions.feature": [
+              "Analytics panel appears after a transaction",
+              "Balance history and transaction type charts are visible after multiple transactions"
+            ]
+          }
+        },
+        {
+          "name": "TFSA, RRSP and FHSA contribution room",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Over-contribution warnings",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Credit card rewards estimator",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Credit card payoff timeline",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Link a bank account (Plaid)",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Refresh linked accounts (Plaid)",
+          "api": {},
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "features": [
+        {
+          "name": "Deposits",
+          "api": {
+            "transactions.feature": [
+              "Deposit funds into an account",
+              "Cannot deposit a negative amount",
+              "Cannot deposit zero"
+            ]
+          },
+          "ui": {
+            "transactions.feature": [
+              "Deposit funds into an account"
+            ]
+          }
+        },
+        {
+          "name": "Withdrawals",
+          "api": {
+            "transactions.feature": [
+              "Withdraw funds from an account",
+              "Cannot withdraw more than the balance"
+            ]
+          },
+          "ui": {
+            "transactions.feature": [
+              "Withdraw funds from an account",
+              "Cannot withdraw more than balance"
+            ]
+          }
+        },
+        {
+          "name": "Transfers",
+          "api": {
+            "transactions.feature": [
+              "Transfer funds between two accounts",
+              "Cannot transfer to a non-existent account",
+              "Cannot transfer to the same account"
+            ]
+          },
+          "ui": {
+            "transactions.feature": [
+              "Transfer funds between two accounts"
+            ]
+          }
+        },
+        {
+          "name": "Account transaction history",
+          "api": {
+            "transactions.feature": [
+              "Transaction history is recorded after operations",
+              "Transaction category is recorded in history"
+            ]
+          },
+          "ui": {
+            "transactions.feature": [
+              "Transaction history is recorded",
+              "Transaction description appears in history",
+              "Transaction category appears in history"
+            ]
+          }
+        },
+        {
+          "name": "Filter an account's history",
+          "api": {},
+          "ui": {
+            "transaction-changes.feature": [
+              "Changing the filter while an edit is saving keeps the new filter's results"
+            ]
+          }
+        },
+        {
+          "name": "Edit transactions and transfers",
+          "api": {
+            "transaction-changes.feature": [
+              "Editing an amount updates the balance and everything after it",
+              "Editing the category, merchant and date",
+              "An edit that would overdraw the account is rejected",
+              "A transaction cannot be changed to zero",
+              "Another user cannot change or delete a transaction",
+              "Editing a transfer updates both accounts",
+              "A transfer cannot be changed once its other account is deleted",
+              "Transactions can be edited when imported history dips below zero",
+              "A change cannot push imported history further below zero"
+            ]
+          },
+          "ui": {
+            "transaction-changes.feature": [
+              "Editing a transaction updates the balance",
+              "Cancelling an edit changes nothing",
+              "An edit that would overdraw the account shows why it failed",
+              "Editing a transfer updates both accounts",
+              "Editing an imported transaction keeps its description"
+            ]
+          }
+        },
+        {
+          "name": "Delete and restore transactions",
+          "api": {
+            "transaction-changes.feature": [
+              "Another user cannot change or delete a transaction",
+              "A deleted transaction can be restored",
+              "Deleting and restoring a transfer changes both accounts",
+              "A transaction cannot be restored once the money has been spent"
+            ]
+          },
+          "ui": {
+            "transactions.feature": [
+              "Delete a transaction updates the account balance",
+              "Cancel transaction deletion keeps the transaction"
+            ],
+            "transaction-changes.feature": [
+              "Undo brings back a deleted transaction"
+            ]
+          }
+        },
+        {
+          "name": "Split a transaction across categories",
+          "api": {
+            "transaction-changes.feature": [
+              "A split transaction counts towards each of its categories",
+              "Removing a split goes back to the transaction's own category",
+              "A split must add up to the transaction",
+              "A split needs at least two categories",
+              "A split transaction's amount cannot change until its split is removed"
+            ]
+          },
+          "ui": {
+            "transaction-changes.feature": [
+              "Splitting a transaction, then removing the split",
+              "A split that does not add up is refused until it is fixed"
+            ]
+          }
+        },
+        {
+          "name": "Transactions page across all accounts",
+          "api": {},
+          "ui": {
+            "transactions-explorer.feature": [
+              "Transactions page loads and shows empty state when no transactions exist",
+              "Transactions explorer lists transactions across all accounts",
+              "Transactions explorer shows transaction details",
+              "Filter transactions explorer by type",
+              "Clear filters in transactions explorer"
+            ]
+          },
+          "note": "API: the list is only used to check that a deleted user has nothing left."
+        },
+        {
+          "name": "Transaction search from the header",
+          "api": {},
+          "ui": {},
+          "note": "UI: one scenario checks that the search box is there, but none searches."
+        },
+        {
+          "name": "Export an account or filtered list as CSV",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Quick add with AI",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Receipt scanning",
+          "api": {},
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "CSV import",
+      "features": [
+        {
+          "name": "Import a CSV file",
+          "api": {
+            "csv-import.feature": [
+              "Importing transactions updates the balance and history",
+              "Balances follow transaction dates, not the order of the file",
+              "Imported history may take an account below zero",
+              "A file with a bad row is rejected and nothing is saved",
+              "An import with no rows is rejected",
+              "An import of 500 rows is accepted",
+              "An import of more than 500 rows is rejected",
+              "Another user cannot import into the account"
+            ]
+          },
+          "ui": {
+            "csv-import.feature": [
+              "Import a CSV file into an account",
+              "Import an RBC bank export",
+              "Imported transactions stay listed when an older request finishes last",
+              "Rows with errors are flagged and left out",
+              "A file with no transactions is rejected",
+              "A file with more than 500 rows is refused"
+            ]
+          }
+        },
+        {
+          "name": "Spot duplicate transactions",
+          "api": {
+            "csv-import.feature": [
+              "Importing the same file twice does not double-count it",
+              "An overlapping file only adds the new transactions",
+              "The duplicate check flags only rows that are already on the account",
+              "A repeat purchase can be imported on purpose"
+            ]
+          },
+          "ui": {
+            "csv-import.feature": [
+              "Choosing the same file again offers nothing to import",
+              "An overlapping file imports only the new rows",
+              "A repeat purchase can be imported anyway"
+            ]
+          }
+        },
+        {
+          "name": "Undo an import",
+          "api": {
+            "csv-import.feature": [
+              "Undoing an import removes only that import",
+              "An undone import can be imported again",
+              "An import cannot be undone twice",
+              "Another user cannot undo the import"
+            ]
+          },
+          "ui": {
+            "csv-import.feature": [
+              "Undo an import",
+              "Cancelling an undo keeps the import"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories and auto-categorization",
+      "features": [
+        {
+          "name": "List and add categories",
+          "api": {},
+          "ui": {
+            "categories.feature": [
+              "A new user starts with Bloom's own categories",
+              "A new expense category is offered for withdrawals only",
+              "A new income category is offered for deposits only",
+              "A category name can only be used once, whatever its capitals",
+              "A category needs a name"
+            ]
+          },
+          "note": "API: categories are only added as setup for the data export."
+        },
+        {
+          "name": "Rename and restyle categories",
+          "api": {
+            "categories.feature": [
+              "Renaming a category renames it everywhere it is used",
+              "Renaming a category renames it inside split transactions",
+              "A transaction restored after a rename has the new name",
+              "Renaming a category leaves other users alone",
+              "A category cannot take the name of a category that has its own budget"
+            ]
+          },
+          "ui": {
+            "categories.feature": [
+              "Renaming a category and changing its icon",
+              "Renaming a category renames it on past transactions"
+            ]
+          }
+        },
+        {
+          "name": "Delete categories",
+          "api": {},
+          "ui": {
+            "categories.feature": [
+              "Deleting a category leaves past transactions alone",
+              "Cancelling a deletion keeps the category"
+            ]
+          }
+        },
+        {
+          "name": "Search and filter categories",
+          "api": null,
+          "ui": {
+            "categories.feature": [
+              "Searching and filtering the list"
+            ]
+          }
+        },
+        {
+          "name": "Categorization rules",
+          "api": {
+            "categorization-rules.feature": [
+              "Save a rule and see it in the list",
+              "Saving a rule for an existing merchant updates its category",
+              "Rename a rule's merchant and category, then delete it",
+              "Updating a nonexistent rule returns 404",
+              "Deleting a nonexistent rule returns 404",
+              "Renaming a rule into a merchant that already has a rule is rejected",
+              "Saving a rule without a merchant is rejected",
+              "Saving a rule without a category is rejected",
+              "Listing rules requires authentication"
+            ]
+          },
+          "ui": {
+            "auto-categorize.feature": [
+              "Auto-categorize page shows empty state when no rules exist",
+              "Auto-categorize page is reachable from the dashboard",
+              "Create a categorization rule",
+              "Auto-categorize page shows multiple rules",
+              "Edit a categorization rule",
+              "Delete a categorization rule"
+            ]
+          }
+        },
+        {
+          "name": "Restore a deleted rule",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Rules fill in categories on import and entry",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "AI category suggestions",
+          "api": {
+            "auto-categorize.feature": [
+              "AI suggests an allowed category for each merchant"
+            ]
+          },
+          "ui": {},
+          "note": "API: the only scenario that asks the AI for suggestions is tagged @Pending."
+        },
+        {
+          "name": "AI category suggestions: input checks",
+          "api": {
+            "auto-categorize.feature": [
+              "Requesting suggestions without authentication is rejected",
+              "Requesting suggestions with a missing merchants field is rejected",
+              "Requesting suggestions with an empty merchants list is rejected",
+              "Requesting suggestions for more than 20 merchants is rejected",
+              "Requesting suggestions with a blank merchant entry is rejected"
+            ]
+          },
+          "ui": null
+        }
+      ]
+    },
+    {
+      "name": "Budgets",
+      "features": [
+        {
+          "name": "Create, change and delete budgets",
+          "api": {
+            "budgets.feature": [
+              "Save, list, and delete a budget",
+              "Budget monthly limit can be updated",
+              "Multiple budgets can be created and listed together",
+              "Budget with missing category is rejected",
+              "Budget with missing monthly limit is rejected"
+            ]
+          },
+          "ui": {
+            "budgets.feature": [
+              "Budgets page shows empty state when no budgets exist",
+              "Budgets page is reachable from the dashboard",
+              "Create a category budget",
+              "Budgets page shows multiple budgets",
+              "Delete a category budget"
+            ],
+            "dashboard.feature": [
+              "User saves and deletes a budget"
+            ]
+          }
+        },
+        {
+          "name": "Spending, remaining and over-budget state",
+          "api": {
+            "budgets.feature": [
+              "Budget list includes current spending"
+            ]
+          },
+          "ui": {
+            "dashboard.feature": [
+              "Budget shows over-budget state"
+            ]
+          }
+        },
+        {
+          "name": "Budget detail page and activity",
+          "api": {
+            "budgets.feature": [
+              "A budget's activity agrees with the budget list about a late evening purchase"
+            ]
+          },
+          "ui": {
+            "budgets.feature": [
+              "Opening a budget navigates to its detail page"
+            ],
+            "dashboard.feature": [
+              "Budget detail page shows monthly activity breakdown"
+            ]
+          }
+        },
+        {
+          "name": "Months follow the user's time zone",
+          "api": {
+            "budgets.feature": [
+              "A budget counts a late evening purchase in the month it happened for the user",
+              "A budget still counts by UTC months for someone in UTC",
+              "A budget's activity agrees with the budget list about a late evening purchase",
+              "Budgets reject a time zone that does not exist"
+            ]
+          },
+          "ui": {
+            "budgets.feature": [
+              "A purchase early on the first of the month counts in this month's budget on both pages"
+            ]
+          }
+        },
+        {
+          "name": "Move money between budgets",
+          "api": {
+            "budgets.feature": [
+              "Moving money between budgets changes what both have available",
+              "Money is moved in the chosen month only",
+              "More than a budget has left cannot be moved",
+              "Money that is already spent cannot be moved",
+              "An overspent budget has nothing to move",
+              "Moves made at the same time cannot move the same money twice",
+              "Money cannot be moved from a budget to itself",
+              "Money cannot be moved in a month that does not exist",
+              "Money cannot be moved to another user's budget"
+            ]
+          },
+          "ui": {
+            "budgets.feature": [
+              "Only the money a budget has left can be moved"
+            ]
+          }
+        },
+        {
+          "name": "Rollover into the next month",
+          "api": {
+            "budgets.feature": [
+              "Rollover carries what was left, or overspent, into the next month",
+              "Rollover can only be on or off"
+            ]
+          },
+          "ui": {}
+        },
+        {
+          "name": "Change the limit for one month",
+          "api": {
+            "reviews.feature": [
+              "Budgets show how they did, and a new limit changes the next month only"
+            ]
+          },
+          "ui": {
+            "review.feature": [
+              "A budget's next month is planned from the review"
+            ]
+          }
+        },
+        {
+          "name": "Restore a deleted budget",
+          "api": {
+            "budgets.feature": [
+              "A deleted budget can be restored",
+              "A deleted budget cannot be restored over a newer one for the same category"
+            ]
+          },
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "Recurring payments and subscriptions",
+      "features": [
+        {
+          "name": "Create recurring rules",
+          "api": {
+            "recurring.feature": [
+              "Create and list recurring rule with account metadata",
+              "Recurring list requires authentication",
+              "Recurring rule validates required name",
+              "Recurring rule validates frequency",
+              "Recurring rule validates end date"
+            ]
+          },
+          "ui": {
+            "recurring-transactions.feature": [
+              "Create recurring withdrawal rule",
+              "Create recurring deposit rule",
+              "Recurring rule requires a name"
+            ]
+          }
+        },
+        {
+          "name": "Edit recurring rules",
+          "api": {
+            "recurring.feature": [
+              "Update, pause, resume, and delete recurring rule"
+            ]
+          },
+          "ui": {
+            "recurring-transactions.feature": [
+              "Edit recurring rule",
+              "Cancel recurring rule edit"
+            ]
+          }
+        },
+        {
+          "name": "Pause and resume rules",
+          "api": {
+            "recurring.feature": [
+              "Update, pause, resume, and delete recurring rule"
+            ]
+          },
+          "ui": {
+            "recurring-transactions.feature": [
+              "Pause and resume recurring rule"
+            ]
+          }
+        },
+        {
+          "name": "Delete recurring rules",
+          "api": {
+            "recurring.feature": [
+              "Update, pause, resume, and delete recurring rule",
+              "A deleted rule stops running until it is restored"
+            ]
+          },
+          "ui": {
+            "recurring-transactions.feature": [
+              "Delete recurring rule after confirmation"
+            ]
+          }
+        },
+        {
+          "name": "Restore a deleted rule",
+          "api": {
+            "recurring.feature": [
+              "A deleted rule stops running until it is restored",
+              "A rule that is not deleted cannot be restored"
+            ]
+          },
+          "ui": {}
+        },
+        {
+          "name": "Apply due payments",
+          "api": {
+            "recurring.feature": [
+              "Apply due recurring deposit creates a normal transaction",
+              "Apply due recurring withdrawal reports insufficient funds",
+              "A monthly rule on the 31st runs on the last day of shorter months"
+            ]
+          },
+          "ui": {
+            "recurring-transactions.feature": [
+              "Apply due recurring deposit"
+            ]
+          }
+        },
+        {
+          "name": "Skip missed payments",
+          "api": {
+            "recurring.feature": [
+              "Skipping missed payments moves the rule on without touching the balance",
+              "A rule with nothing missed has nothing to skip",
+              "Skipping past the end date stops the rule",
+              "Another user cannot skip the missed payments"
+            ]
+          },
+          "ui": {}
+        },
+        {
+          "name": "Upcoming payment calendar",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Subscriptions from recurring rules",
+          "api": {
+            "subscriptions.feature": [
+              "Summary is empty with no charge history or recurring rules",
+              "An active withdrawal rule with a merchant surfaces as a rule-based subscription",
+              "Fetching the subscriptions summary requires authentication"
+            ]
+          },
+          "ui": {
+            "subscriptions.feature": [
+              "Subscriptions page loads and shows empty state when no recurring merchants exist",
+              "Subscriptions page is reachable from the dashboard",
+              "Subscriptions page shows a recurring withdrawal as a subscription",
+              "Subscriptions page shows multiple subscriptions"
+            ]
+          }
+        },
+        {
+          "name": "Subscriptions detected from past charges",
+          "api": {},
+          "ui": {},
+          "note": "Detection and price changes both need months of charges, which no scenario sets up."
+        }
+      ]
+    },
+    {
+      "name": "Savings goals",
+      "features": [
+        {
+          "name": "Create, edit and delete goals",
+          "api": {
+            "savings-goals.feature": [
+              "Create and list a savings goal",
+              "Update and delete a savings goal",
+              "Creating a goal for a nonexistent account is rejected",
+              "Updating a goal to a nonexistent account is rejected",
+              "Updating a nonexistent savings goal returns 404",
+              "Deleting a nonexistent savings goal returns 404",
+              "Creating a goal without an accountId is rejected",
+              "Creating a goal without a name is rejected",
+              "Creating a goal with a non-positive target amount is rejected",
+              "Listing savings goals requires authentication"
+            ]
+          },
+          "ui": {
+            "goals.feature": [
+              "Goals page shows empty state when no goals exist",
+              "Create a savings goal",
+              "Edit a savings goal",
+              "Delete a savings goal"
+            ]
+          }
+        },
+        {
+          "name": "Goal progress and completion",
+          "api": {
+            "savings-goals.feature": [
+              "Percentage reached reflects the linked account's live balance"
+            ]
+          },
+          "ui": {
+            "goals.feature": [
+              "Goal progress reflects current account balance",
+              "Goal shows completed state when target is reached"
+            ]
+          }
+        },
+        {
+          "name": "Target date, note, colour and icon",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Restore a deleted goal",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Goal widget on the dashboard",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "FHSA down-payment plan",
+          "api": null,
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "Dashboard and insights",
+      "features": [
+        {
+          "name": "App shell",
+          "api": null,
+          "ui": {
+            "accounts.feature": [
+              "Dashboard loads with the current app shell"
+            ]
+          }
+        },
+        {
+          "name": "Personal greeting",
+          "api": null,
+          "ui": {
+            "auth.feature": [
+              "Saving onboarding profile opens personalized dashboard"
+            ],
+            "profile.feature": [
+              "User edits profile and sees the saved identity across the app"
+            ]
+          }
+        },
+        {
+          "name": "Summary tiles and account balances",
+          "api": null,
+          "ui": {
+            "transactions.feature": [
+              "Dashboard stats update after account creation"
+            ],
+            "accounts.feature": [
+              "Balance bar chart appears after creating multiple accounts"
+            ]
+          }
+        },
+        {
+          "name": "Single and double layout",
+          "api": null,
+          "ui": {
+            "dashboard.feature": [
+              "Dashboard view toggle persists selected layout"
+            ]
+          }
+        },
+        {
+          "name": "Show, hide, reorder and collapse cards",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Monthly snapshot",
+          "api": {
+            "accounts.feature": [
+              "Monthly summary counts deposits and categorized withdrawals",
+              "Monthly summary excludes transfers"
+            ]
+          },
+          "ui": {
+            "transactions.feature": [
+              "Monthly snapshot summarizes income and categorized spending",
+              "Transfers are excluded from monthly income and spending"
+            ]
+          }
+        },
+        {
+          "name": "Six-month trends",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Savings rate and spending forecast",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "50/30/20 budget rule",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Financial insights",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Next-dollar savings ladder",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Financial health score",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Safe to spend",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "Net worth history",
+          "api": {},
+          "ui": {},
+          "note": "API: snapshots are only taken as setup for the data export, and the history is never read."
+        },
+        {
+          "name": "Service error page",
+          "api": null,
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "Assets and liabilities outside Bloom",
+      "features": [
+        {
+          "name": "Add entries",
+          "api": {
+            "manual-entries.feature": [
+              "An entry dated <date> is rejected",
+              "An amount too large to store is rejected"
+            ]
+          },
+          "ui": {
+            "manual-entries.feature": [
+              "The page explains itself when there is nothing yet",
+              "Adding an asset and a liability works out the net",
+              "An entry needs a name and an amount"
+            ]
+          }
+        },
+        {
+          "name": "Edit, delete and restore entries",
+          "api": {},
+          "ui": {
+            "manual-entries.feature": [
+              "Editing an entry is saved",
+              "Cancelling an edit changes nothing",
+              "Undo brings back a deleted entry",
+              "Several entries can be deleted, and restored, at once",
+              "Deleting a selected entry also deselects it"
+            ]
+          }
+        },
+        {
+          "name": "Entries count towards net worth",
+          "api": {
+            "user-data.feature": [
+              "An export contains every part of the user's data"
+            ]
+          },
+          "ui": {
+            "manual-entries.feature": [
+              "Manual entries count towards net worth"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Monthly review and year recap",
+      "features": [
+        {
+          "name": "Monthly totals and comparison",
+          "api": {
+            "reviews.feature": [
+              "The review adds up a month and compares it with the month before",
+              "Each part of a split purchase counts in its own category",
+              "A late evening purchase counts in the user's own month",
+              "Paying off a credit card is not counted as spending again",
+              "A deleted transaction is left out",
+              "A review never includes another user's money",
+              "A request for <what> is rejected",
+              "A month in the year 0 is rejected"
+            ]
+          },
+          "ui": {
+            "review.feature": [
+              "A month is reviewed step by step and then finished",
+              "The review opens on last month and never goes past this month",
+              "The months next to the one on screen are one click away"
+            ]
+          }
+        },
+        {
+          "name": "Budgets in the review",
+          "api": {
+            "reviews.feature": [
+              "A late evening purchase also counts in that month's budget",
+              "Budgets show how they did, and a new limit changes the next month only",
+              "The review says what turning on rollover would really carry"
+            ]
+          },
+          "ui": {
+            "review.feature": [
+              "A budget's next month is planned from the review",
+              "The rollover hint counts overspending in earlier months"
+            ]
+          }
+        },
+        {
+          "name": "Goals in the review",
+          "api": {
+            "reviews.feature": [
+              "A goal shows what was added this month"
+            ]
+          },
+          "ui": {
+            "review.feature": [
+              "A goal shows what was added this month"
+            ]
+          }
+        },
+        {
+          "name": "Finish a review and build a streak",
+          "api": {
+            "reviews.feature": [
+              "Finishing reviews builds a streak, and finishing one twice changes nothing",
+              "A month that has not happened yet cannot be finished"
+            ]
+          },
+          "ui": {
+            "review.feature": [
+              "A month is reviewed step by step and then finished"
+            ]
+          }
+        },
+        {
+          "name": "Year recap",
+          "api": {
+            "reviews.feature": [
+              "The year recap adds up the year and picks its highlights",
+              "A goal is credited to the year it was reached in, and to no other",
+              "A request for <what> is rejected"
+            ]
+          },
+          "ui": {
+            "review.feature": [
+              "The year recap shows the year's totals and highlights",
+              "A year without transactions has no recap",
+              "A goal reached this year is not credited to last year"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "features": [
+        {
+          "name": "Read and dismiss notifications",
+          "api": {
+            "notifications.feature": [
+              "Mark a single notification as read",
+              "Mark all notifications as read",
+              "Dismiss a notification so it no longer appears",
+              "Marking a nonexistent notification as read returns 404",
+              "Dismissing a nonexistent notification returns 404",
+              "Fetching notifications requires authentication"
+            ]
+          },
+          "ui": {}
+        },
+        {
+          "name": "Low balance alerts",
+          "api": {
+            "notifications.feature": [
+              "A freshly created cash account with a low balance raises a notification"
+            ]
+          },
+          "ui": {}
+        },
+        {
+          "name": "Bill reminders",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Over-budget alerts",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Goal milestone alerts",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Subscription price alerts",
+          "api": {},
+          "ui": {}
+        }
+      ]
+    },
+    {
+      "name": "Activity log",
+      "features": [
+        {
+          "name": "List of what the user did",
+          "api": {
+            "activity.feature": [
+              "What the user does is logged, newest first",
+              "The log can be read oldest first and one page at a time",
+              "Another user sees none of it"
+            ]
+          },
+          "ui": {
+            "activity.feature": [
+              "What the user does is listed, newest first",
+              "A long log is split into pages, and a new filter starts at the first page",
+              "Refreshing shows what happened since the page was opened"
+            ]
+          }
+        },
+        {
+          "name": "Search and filter the log",
+          "api": {
+            "activity.feature": [
+              "Filters narrow the log down, together too",
+              "Dates narrow the log down, one end of the range or both",
+              "Symbols are searched for as they are typed",
+              "Category changes have their own filter",
+              "The unknown filter <query> is rejected"
+            ]
+          },
+          "ui": {
+            "activity.feature": [
+              "Searching and filtering narrow the list down until they are cleared",
+              "A category change is described in words and has its own filter",
+              "The date filter uses the same days as the list",
+              "One date is enough to filter by"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Learn and Bloom AI",
+      "features": [
+        {
+          "name": "Learning cards and progress",
+          "api": null,
+          "ui": {}
+        },
+        {
+          "name": "AI chat",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Saved conversation",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Changes drafted by the AI",
+          "api": {},
+          "ui": {}
+        },
+        {
+          "name": "Ask Bloom from a dashboard card",
+          "api": null,
+          "ui": {}
+        }
+      ]
+    }
+  ]
+}

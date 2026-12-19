@@ -56,6 +56,26 @@ npm run test:smoke
 
 ---
 
+## Automation coverage
+
+Shows how much of Bloom the two suites automate, as percentages per area and a list of what is missing:
+
+```bash
+node coverage/report.mjs
+```
+
+This prints a summary and writes the full report to `coverage/report.html`. It needs Bloom checked out next to this
+repository, or `BLOOM_DIR` set to its folder.
+
+- **Features** come from `coverage/features.json`, which names the scenarios that test each Bloom feature. Update it when
+  you add a scenario or Bloom gets a feature. `null` means that the suite does not apply, and `{}` means that tests are
+  missing. The report lists scenarios that no feature names, and fails if a named scenario no longer exists.
+- **Endpoints** are read from Bloom's routes and the API step definitions, so they need no upkeep.
+
+A feature counts as automated once one scenario that is not `@Pending` tests it, not when every case is tested.
+
+---
+
 ## CI
 
 Trigger via **Actions → Tests regression run → Run workflow**.
