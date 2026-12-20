@@ -303,8 +303,18 @@
         },
         {
           "name": "Account colour and icon",
-          "api": {},
-          "ui": {}
+          "api": {
+            "accounts/accounts.feature": [
+              "An account keeps its colour and icon until they are cleared",
+              "An account cannot have the colour \"<colour>\" with the icon \"<icon>\"",
+              "Another user cannot change an account's colour and icon"
+            ]
+          },
+          "ui": {
+            "accounts/accounts.feature": [
+              "An account keeps the colour and icon the user picks"
+            ]
+          }
         },
         {
           "name": "Freeze and unfreeze",
@@ -350,12 +360,24 @@
         {
           "name": "Filter, sort, pin, hide and reorder accounts",
           "api": null,
-          "ui": {}
+          "ui": {
+            "accounts/accounts-list.feature": [
+              "Accounts are filtered by type and name",
+              "Accounts are sorted by <sort>",
+              "A hidden account stays hidden and leaves the total",
+              "The dashboard shows the pinned accounts",
+              "The user's own order is kept"
+            ]
+          }
         },
         {
           "name": "Accounts treemap",
           "api": null,
-          "ui": {}
+          "ui": {
+            "accounts/accounts-list.feature": [
+              "The balance map sizes accounts by balance and opens them"
+            ]
+          }
         },
         {
           "name": "Account analytics and balance history",
@@ -370,22 +392,49 @@
         {
           "name": "TFSA, RRSP and FHSA contribution room",
           "api": null,
-          "ui": {}
+          "ui": {
+            "accounts/contribution-room.feature": [
+              "TFSA room for someone born in <born> who used <elsewhere> elsewhere",
+              "TFSA room needs a birth year",
+              "Every TFSA uses the same room, and moving money between them uses none",
+              "RRSP room comes from the deduction limit",
+              "FHSA room is counted for this year and for life",
+              "A withdrawal from a <type> does not give its room back this year"
+            ]
+          }
         },
         {
           "name": "Over-contribution warnings",
           "api": null,
-          "ui": {}
+          "ui": {
+            "accounts/contribution-room.feature": [
+              "A deposit of <amount> to a new <type> warns about the limit",
+              "A deposit well within the room has no warning",
+              "The FHSA lifetime limit counts contributions from past years",
+              "Bloom allows a deposit over the limit, and says so"
+            ]
+          }
         },
         {
           "name": "Credit card rewards estimator",
           "api": null,
-          "ui": {}
+          "ui": {
+            "accounts/credit-cards.feature": [
+              "The rewards estimator counts charges but not payments",
+              "A card program of the user's own is kept, and can be brought back after deleting it"
+            ]
+          }
         },
         {
           "name": "Credit card payoff timeline",
           "api": null,
-          "ui": {}
+          "ui": {
+            "accounts/credit-cards.feature": [
+              "The payoff planner compares ways to pay off a card",
+              "A payment that only covers the interest never pays off the card",
+              "A card without a balance has nothing to pay off"
+            ]
+          }
         },
         {
           "name": "Link a bank account (Plaid)",

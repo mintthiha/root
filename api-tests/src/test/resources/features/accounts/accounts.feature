@@ -142,3 +142,36 @@ Feature: Account Management
     Then the second account's balance is 201.0
     When the account is fetched by ID
     Then the account balance is 801.0
+
+  @Accounts @Smoke
+  Scenario: An account keeps its colour and icon until they are cleared
+    Given a chequing account exists for "Uma Field"
+    When the account's colour is set to "green" and its icon to "🏠"
+    Then the response status is 200
+    When the account is fetched by ID
+    Then the account's colour is "GREEN" and its icon is "🏠"
+    When the account's colour is set to "" and its icon to ""
+    Then the response status is 200
+    When the account is fetched by ID
+    Then the account has no colour or icon
+
+  @Accounts @Validation
+  Scenario Outline: An account cannot have the colour "<colour>" with the icon "<icon>"
+    Given a chequing account exists for "Vince Field"
+    When the account's colour is set to "<colour>" and its icon to "<icon>"
+    Then the response status is 400
+    When the account is fetched by ID
+    Then the account has no colour or icon
+
+    Examples:
+      | colour | icon |
+      | BEIGE  | 🏠   |
+      | GREEN  | X    |
+
+  @Accounts @RiskManagement
+  Scenario: Another user cannot change an account's colour and icon
+    Given a chequing account exists for "Wanda Field"
+    When another user sets the account's colour to "GREEN" and its icon to "🏠"
+    Then the response status is 404
+    When the account is fetched by ID
+    Then the account has no colour or icon

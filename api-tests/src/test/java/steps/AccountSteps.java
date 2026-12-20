@@ -10,6 +10,7 @@ import io.restassured.response.Response;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -267,6 +268,29 @@ public class AccountSteps {
         ctx.setLastResponse(response);
     }
 
+    @When("the account's colour is set to {string} and its icon to {string}")
+    public void theAccountsColourAndIconAreSetTo(String colour, String icon) {
+        ctx.setLastResponse(changeAppearance(ctx.getUserId(), colour, icon));
+    }
+
+    @When("another user sets the account's colour to {string} and its icon to {string}")
+    public void anotherUserSetsTheAccountsColourAndIcon(String colour, String icon) {
+        ctx.setLastResponse(changeAppearance("api-test-" + UUID.randomUUID(), colour, icon));
+    }
+
+    @Then("the account's colour is {string} and its icon is {string}")
+    public void theAccountsColourAndIconAre(String colour, String icon) {
+        assertThat(ctx.getLastResponse().jsonPath().getString("color"), is(colour));
+        assertThat(ctx.getLastResponse().jsonPath().getString("icon"), is(icon));
+    }
+
+    @Then("the account has no colour or icon")
+    public void theAccountHasNoColourOrIcon() {
+        assertThat(ctx.getLastResponse().statusCode(), is(200));
+        assertThat(ctx.getLastResponse().jsonPath().getString("color"), is(nullValue()));
+        assertThat(ctx.getLastResponse().jsonPath().getString("icon"), is(nullValue()));
+    }
+
     @When("the monthly summary is fetched")
     public void theMonthlySummaryIsFetched() {
         Response response = RestAssured
@@ -403,12 +427,22 @@ public class AccountSteps {
                 .extract().response();
     }
 
+    private Response changeAppearance(String userId, String colour, String icon) {
+        return baseRequest(userId)
+            .body(Map.of("color", colour, "icon", icon))
+            .patch(ApiConfig.ACCOUNTS_PATH + "/" + ctx.getString("accountId") + "/appearance");
+    }
+
     private RequestSpecification baseRequest() {
+        return baseRequest(ctx.getUserId());
+    }
+
+    private RequestSpecification baseRequest(String userId) {
         return RestAssured
             .given()
                 .baseUri(ApiConfig.BASE_URL)
                 .contentType(ContentType.JSON)
-                .header("X-User-Id", ctx.getUserId())
+                .header("X-User-Id", userId)
                 .header("X-Internal-Secret", ApiConfig.INTERNAL_SECRET);
     }
 }

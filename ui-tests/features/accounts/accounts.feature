@@ -97,3 +97,14 @@ Feature: Account Management
     When the user opens the account for "Keep Me"
     And the user cancels account deletion
     Then the account heading shows "Keep Me"
+
+  @Smoke
+  Scenario: An account keeps the colour and icon the user picks
+    Given the user is on the dashboard
+    And a "CHEQUING" account exists for "Tessa Quinn"
+    When the user opens the account for "Tessa Quinn"
+    And the user picks the account colour "Green"
+    And the user picks the account icon "🏠"
+    And the user reloads the page
+    Then the account colour is "Green"
+    And the account row for "Tessa Quinn" has the icon "🏠"
