@@ -1559,7 +1559,7 @@
               "The reminder to review last month can be read"
             ]
           },
-          "note": "UI: the only scenario is @Pending, because the reminder crashes Bloom. API: the reminder is only sent in the first week of a month."
+          "note": "API: the reminder is only sent in the first week of a month."
         }
       ]
     },

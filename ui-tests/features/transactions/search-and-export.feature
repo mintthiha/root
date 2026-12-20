@@ -61,8 +61,6 @@ Feature: Searching and Exporting Transactions
     When the user chooses the downloaded file to import
     Then there is nothing to import
 
-  # Bloom bug: the export stops at 100 transactions without saying so.
-  @Pending
   Scenario: The transactions page exports more than 100 transactions
     Given the user is on the dashboard
     And a "CHEQUING" account exists for "Kai Stern"

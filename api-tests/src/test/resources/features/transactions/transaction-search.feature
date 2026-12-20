@@ -81,8 +81,6 @@ Feature: Finding Transactions
       | sort=newest               | sort must be one of: date_desc, date_asc, amount_desc, amount_asc |
       | start=yesterday&end=today | start and end must be valid dates                                 |
 
-  # Bloom bug: "%" and "_" in a search match any text instead of themselves.
-  @Pending
   Scenario: A search for a percent sign only finds percent signs
     Given 5.00 is deposited into the account with description "50% refund"
     When the user searches all accounts for "%"

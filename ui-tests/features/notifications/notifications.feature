@@ -37,8 +37,7 @@ Feature: Notifications
     When the user reloads the page
     Then the bell shows 0 unread notifications
 
-  # Bloom bug: the panel has no icon for this reminder, so opening it replaces the app with an error page.
-  @Pending @Reviews
+  @Reviews
   Scenario: The reminder to review last month can be read
     Given the user is on the dashboard
     And Bloom reminds the user to review last month
