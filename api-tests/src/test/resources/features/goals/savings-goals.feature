@@ -84,3 +84,62 @@ Feature: Savings Goals
     When savings goals are listed without authentication
     Then the response status is 401
     And the error message is "Unauthorized"
+
+  @Smoke
+  Scenario: A goal keeps its date, note, colour and icon until they are cleared
+    Given a chequing account exists for "Tara Quist"
+    When the savings goal is saved with:
+      | targetDate | 2027-06-01        |
+      | note       | Two weeks in Rome |
+      | color      | BLUE              |
+      | icon       | 🌴                |
+    Then the response status is 201
+    And the only goal in the list shows:
+      | targetDate | 2027-06-01        |
+      | note       | Two weeks in Rome |
+      | color      | BLUE              |
+      | icon       | 🌴                |
+    When the savings goal is saved with:
+      | color | GREEN |
+    Then the response status is 200
+    And the only goal in the list shows:
+      | targetDate |       |
+      | note       |       |
+      | color      | GREEN |
+      | icon       |       |
+
+  @Validation
+  Scenario Outline: A goal cannot have the <field> <value>
+    Given a chequing account exists for "Umar Aziz"
+    When the savings goal is saved with:
+      | <field> | <value> |
+    Then the response status is 400
+
+    Examples:
+      | field      | value      |
+      | targetDate | 2027-02-30 |
+      | color      | BEIGE      |
+      | icon       | X          |
+
+  @Smoke @Undo
+  Scenario: A deleted goal can be restored as it was
+    Given a chequing account exists for "Vera Holm"
+    And the savings goal is saved with:
+      | note  | Two weeks in Rome |
+      | color | BLUE              |
+    When the savings goal is deleted
+    And all savings goals are listed
+    Then the goal list has 0 goal
+    When the savings goal is restored
+    Then the response status is 200
+    And the only goal in the list shows:
+      | name  | Trip              |
+      | note  | Two weeks in Rome |
+      | color | BLUE              |
+
+  @Validation @Undo
+  Scenario: A goal that was not deleted cannot be restored
+    Given a chequing account exists for "Wes Carter"
+    And a savings goal named "Trip" exists for the account with target amount 100.00
+    When the savings goal is restored
+    Then the response status is 404

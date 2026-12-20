@@ -148,12 +148,32 @@
         },
         {
           "name": "Notification preferences",
-          "api": {},
-          "ui": {}
+          "api": {
+            "notifications/alerts.feature": [
+              "Alerts that are turned off are not raised"
+            ],
+            "profile/preferences.feature": [
+              "Notification preferences are saved",
+              "Changing one notification preference keeps the others",
+              "The notification preference <field> cannot be <value>",
+              "Preferences cannot be saved before there is a profile"
+            ]
+          },
+          "ui": {
+            "notifications/notifications.feature": [
+              "Notification settings are kept, and decide which alerts are raised",
+              "No alert is raised for a kind that is turned off"
+            ]
+          }
         },
         {
           "name": "Income, pay cycle and financial goal",
-          "api": {},
+          "api": {
+            "profile/preferences.feature": [
+              "Income, pay cycle and financial goal are saved, then cleared",
+              "The financial detail <field> cannot be <value>"
+            ]
+          },
           "ui": {}
         },
         {
@@ -445,7 +465,11 @@
         },
         {
           "name": "Filter an account's history",
-          "api": {},
+          "api": {
+            "transactions/transaction-search.feature": [
+              "An account's history is filtered by <filter>"
+            ]
+          },
           "ui": {
             "transactions/transaction-changes.feature": [
               "Changing the filter while an edit is saving keeps the new filter's results"
@@ -517,7 +541,14 @@
         },
         {
           "name": "Transactions page across all accounts",
-          "api": {},
+          "api": {
+            "transactions/transaction-search.feature": [
+              "The transactions page is filtered by <filter>",
+              "The transactions page is read one page at a time",
+              "The transactions page covers every account",
+              "The transactions page rejects <filter>"
+            ]
+          },
           "ui": {
             "transactions/transactions-explorer.feature": [
               "Transactions page loads and shows empty state when no transactions exist",
@@ -526,19 +557,34 @@
               "Filter transactions explorer by type",
               "Clear filters in transactions explorer"
             ]
-          },
-          "note": "API: the list is only used to check that a deleted user has nothing left."
+          }
         },
         {
           "name": "Transaction search from the header",
-          "api": {},
-          "ui": {},
-          "note": "UI: one scenario checks that the search box is there, but none searches."
+          "api": {
+            "transactions/transaction-search.feature": [
+              "All accounts are searched for <text>",
+              "Another user's transactions are never found",
+              "A search for a percent sign only finds percent signs"
+            ]
+          },
+          "ui": {
+            "transactions/search-and-export.feature": [
+              "A search in the header finds a transaction and opens its account",
+              "A search that finds nothing says so"
+            ]
+          }
         },
         {
           "name": "Export an account or filtered list as CSV",
           "api": null,
-          "ui": {}
+          "ui": {
+            "transactions/search-and-export.feature": [
+              "The transactions page exports what its filters show",
+              "An account's exported history is recognised when it is imported again",
+              "The transactions page exports more than 100 transactions"
+            ]
+          }
         },
         {
           "name": "Quick add with AI",
@@ -674,7 +720,12 @@
       "features": [
         {
           "name": "List and add categories",
-          "api": {},
+          "api": {
+            "categories/categories.feature": [
+              "A new user starts with Bloom's categories and can add their own",
+              "A category cannot be added with <problem>"
+            ]
+          },
           "ui": {
             "categories/categories.feature": [
               "A new user starts with Bloom's own categories",
@@ -683,8 +734,7 @@
               "A category name can only be used once, whatever its capitals",
               "A category needs a name"
             ]
-          },
-          "note": "API: categories are only added as setup for the data export."
+          }
         },
         {
           "name": "Rename and restyle categories",
@@ -706,7 +756,12 @@
         },
         {
           "name": "Delete categories",
-          "api": {},
+          "api": {
+            "categories/categories.feature": [
+              "Deleting a category keeps it on past transactions",
+              "Another user cannot delete a category"
+            ]
+          },
           "ui": {
             "categories/categories.feature": [
               "Deleting a category leaves past transactions alone",
@@ -751,8 +806,17 @@
         },
         {
           "name": "Restore a deleted rule",
-          "api": {},
-          "ui": {}
+          "api": {
+            "categories/categorization-rules.feature": [
+              "A deleted rule can be restored",
+              "A rule that was not deleted cannot be restored"
+            ]
+          },
+          "ui": {
+            "categories/auto-categorize.feature": [
+              "Undo deleting a categorization rule"
+            ]
+          }
         },
         {
           "name": "Rules fill in categories on import",
@@ -917,7 +981,11 @@
               "A deleted budget cannot be restored over a newer one for the same category"
             ]
           },
-          "ui": {}
+          "ui": {
+            "budgets/budgets.feature": [
+              "Undo deleting a budget"
+            ]
+          }
         }
       ]
     },
@@ -1046,9 +1114,20 @@
         },
         {
           "name": "Subscriptions detected from past charges",
-          "api": {},
-          "ui": {},
-          "note": "Detection and price changes both need months of charges, which no scenario sets up."
+          "api": {
+            "recurring/subscriptions.feature": [
+              "A charge that repeats every month is detected as a subscription",
+              "A weekly charge is counted at its cost for a month",
+              "<case> is not a subscription",
+              "Two charges are not enough to detect a subscription",
+              "A subscription that also has a recurring rule is counted once"
+            ]
+          },
+          "ui": {
+            "recurring/subscriptions.feature": [
+              "A repeated charge is detected as a subscription, with its new price"
+            ]
+          }
         }
       ]
     },
@@ -1096,13 +1175,27 @@
         },
         {
           "name": "Target date, note, colour and icon",
-          "api": {},
+          "api": {
+            "goals/savings-goals.feature": [
+              "A goal keeps its date, note, colour and icon until they are cleared",
+              "A goal cannot have the <field> <value>"
+            ]
+          },
           "ui": {}
         },
         {
           "name": "Restore a deleted goal",
-          "api": {},
-          "ui": {}
+          "api": {
+            "goals/savings-goals.feature": [
+              "A deleted goal can be restored as it was",
+              "A goal that was not deleted cannot be restored"
+            ]
+          },
+          "ui": {
+            "goals/goals.feature": [
+              "Undo deleting a savings goal"
+            ]
+          }
         },
         {
           "name": "Goal widget on the dashboard",
@@ -1183,7 +1276,12 @@
         },
         {
           "name": "Six-month trends",
-          "api": {},
+          "api": {
+            "dashboard/trends.feature": [
+              "Trends cover this month and the five before it",
+              "Credit card charges count as spending, and payments do not count as income"
+            ]
+          },
           "ui": {}
         },
         {
@@ -1253,7 +1351,14 @@
         },
         {
           "name": "Edit, delete and restore entries",
-          "api": {},
+          "api": {
+            "manual-entries/manual-entries.feature": [
+              "An entry can be changed",
+              "A deleted entry can be restored as it was",
+              "An entry that was not deleted cannot be restored",
+              "Another user cannot change or delete an entry"
+            ]
+          },
           "ui": {
             "manual-entries/manual-entries.feature": [
               "Editing an entry is saved",
@@ -1381,36 +1486,80 @@
               "Fetching notifications requires authentication"
             ]
           },
-          "ui": {}
+          "ui": {
+            "notifications/notifications.feature": [
+              "A dismissed notification does not come back",
+              "All notifications are marked as read at once"
+            ]
+          }
         },
         {
           "name": "Low balance alerts",
           "api": {
             "notifications/notifications.feature": [
               "A freshly created cash account with a low balance raises a notification"
+            ],
+            "notifications/alerts.feature": [
+              "The low balance alert follows the limit the user set"
+            ]
+          },
+          "ui": {
+            "notifications/notifications.feature": [
+              "Following a low balance alert opens the account and marks the alert as read"
+            ]
+          }
+        },
+        {
+          "name": "Bill reminders",
+          "api": {
+            "notifications/alerts.feature": [
+              "A bill is announced when it is due soon",
+              "No bill is announced for <case>",
+              "A paused bill is not announced"
             ]
           },
           "ui": {}
         },
         {
-          "name": "Bill reminders",
-          "api": {},
-          "ui": {}
-        },
-        {
           "name": "Over-budget alerts",
-          "api": {},
+          "api": {
+            "notifications/alerts.feature": [
+              "Going over a budget raises one alert",
+              "Spending a budget exactly does not raise an alert"
+            ]
+          },
           "ui": {}
         },
         {
           "name": "Goal milestone alerts",
-          "api": {},
+          "api": {
+            "notifications/alerts.feature": [
+              "Only the highest milestone of a goal is announced",
+              "Reaching a goal is announced",
+              "A milestone the user chose is announced"
+            ]
+          },
           "ui": {}
         },
         {
           "name": "Subscription price alerts",
-          "api": {},
+          "api": {
+            "notifications/alerts.feature": [
+              "A subscription that gets more expensive raises an alert",
+              "A subscription that gets cheaper does not raise an alert"
+            ]
+          },
           "ui": {}
+        },
+        {
+          "name": "Reminder to review last month",
+          "api": {},
+          "ui": {
+            "notifications/notifications.feature": [
+              "The reminder to review last month can be read"
+            ]
+          },
+          "note": "UI: the only scenario is @Pending, because the reminder crashes Bloom. API: the reminder is only sent in the first week of a month."
         }
       ]
     },

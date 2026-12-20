@@ -104,6 +104,12 @@ public class CategorizationRulesSteps {
         ctx.setLastResponse(deleteRule(ruleId));
     }
 
+    @When("the rule is restored")
+    public void theRuleIsRestored() {
+        ctx.setLastResponse(baseRequest()
+            .post(ApiConfig.CATEGORIZATION_RULES_PATH + "/" + ctx.getString("ruleId") + "/restore"));
+    }
+
     @When("a categorization rule is saved without a merchant")
     public void aCategorizationRuleIsSavedWithoutAMerchant() {
         Map<String, Object> body = new HashMap<>();

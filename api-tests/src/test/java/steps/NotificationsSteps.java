@@ -2,8 +2,7 @@ package steps;
 
 import config.ApiConfig;
 import context.ScenarioContext;
-import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
+import io.cucumber.java.en.*;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -13,10 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.*;
 
 public class NotificationsSteps {
 
@@ -90,6 +86,15 @@ public class NotificationsSteps {
     public void theNotificationListDoesNotIncludeKind(String kind) {
         List<String> kinds = ctx.getLastResponse().jsonPath().getList("notifications.kind");
         assertThat(kinds, not(hasItem(kind)));
+    }
+
+    @Then("the only {string} notification is titled {string} and says {string}")
+    public void theOnlyNotificationSays(String kind, String title, String body) {
+        List<Map<String, Object>> matches = ctx.getLastResponse().jsonPath()
+            .param("kind", kind).getList("notifications.findAll { it.kind == kind }");
+        assertThat(matches, hasSize(1));
+        assertThat(matches.get(0).get("title"), is(title));
+        assertThat(matches.get(0).get("body"), is(body));
     }
 
     @Then("the unread count is at least {int}")

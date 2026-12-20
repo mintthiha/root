@@ -2,8 +2,8 @@ package steps;
 
 import config.ApiConfig;
 import context.ScenarioContext;
-import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.en.*;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -11,10 +11,12 @@ import io.restassured.specification.RequestSpecification;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.*;
 
 public class ProfileSteps {
 
@@ -104,6 +106,31 @@ public class ProfileSteps {
         ctx.setLastResponse(response);
     }
 
+    @Given("the user has a profile")
+    public void theUserHasAProfile() {
+        theProfileIsSavedWithAUniqueUsername("Api", "Tester");
+        assertThat(ctx.getLastResponse().statusCode(), is(200));
+    }
+
+    @When("the notification preferences are changed to:")
+    public void theNotificationPreferencesAreChangedTo(DataTable table) {
+        ctx.setLastResponse(baseRequest().body(toJsonBody(table)).patch(ApiConfig.PROFILE_PATH + "/reminder-preferences"));
+    }
+
+    /** Bloom replaces all of these details at once, so one that is left out is cleared. */
+    @When("the financial details are changed to:")
+    public void theFinancialDetailsAreChangedTo(DataTable table) {
+        ctx.setLastResponse(baseRequest().body(toJsonBody(table)).patch(ApiConfig.PROFILE_PATH + "/financial-profile"));
+    }
+
+    /** An empty cell means that the profile has no value for it. */
+    @Then("the profile shows:")
+    public void theProfileShows(DataTable table) {
+        Map<String, Object> profile = ctx.getLastResponse().jsonPath().getMap("$");
+        table.<String, String>asMap(String.class, String.class).forEach((field, expected) ->
+            assertThat(field, Objects.toString(profile.get(field), null), is(expected)));
+    }
+
     @Then("the profile response is null")
     public void theProfileResponseIsNull() {
         assertThat(ctx.getLastResponse().asString(), is("null"));
@@ -122,6 +149,17 @@ public class ProfileSteps {
     @Then("the profile username matches the saved username")
     public void theProfileUsernameMatchesTheSavedUsername() {
         assertThat(ctx.getLastResponse().jsonPath().getString("username"), is(ctx.getString("profileUsername")));
+    }
+
+    /** Sends numbers, booleans and lists as such, and everything else as text. */
+    private String toJsonBody(DataTable table) {
+        return table.<String, String>asMap(String.class, String.class).entrySet().stream()
+            .map(field -> {
+                String value = field.getValue();
+                boolean isJson = value.matches("true|false|-?\\d+(\\.\\d+)?|\\[.*]");
+                return "\"" + field.getKey() + "\":" + (isJson ? value : "\"" + value + "\"");
+            })
+            .collect(Collectors.joining(",", "{", "}"));
     }
 
     private RequestSpecification baseRequest() {

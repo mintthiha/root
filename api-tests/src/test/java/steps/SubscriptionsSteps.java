@@ -2,6 +2,7 @@ package steps;
 
 import config.ApiConfig;
 import context.ScenarioContext;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -11,7 +12,10 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +57,26 @@ public class SubscriptionsSteps {
             .then()
                 .extract().response();
         assertThat(response.statusCode(), is(201));
+    }
+
+    /** The last charge is today's. The account is funded first, so that the charges are covered. */
+    @Given("{string} has charged the account every {int} days:")
+    public void aMerchantHasChargedTheAccountEvery(String merchant, int days, DataTable table) {
+        List<String> amounts = table.row(0);
+        LocalDate firstCharge = LocalDate.now(ZoneOffset.UTC).minusDays((long) days * (amounts.size() - 1));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        rows.add(Map.of("date", firstCharge.minusDays(1).toString(), "type", "deposit", "amount", 1000.0));
+        for (int index = 0; index < amounts.size(); index++) {
+            rows.add(Map.of(
+                "date", firstCharge.plusDays((long) days * index).toString(),
+                "type", "withdrawal",
+                "amount", Double.parseDouble(amounts.get(index)),
+                "merchant", merchant));
+        }
+        Response response = baseRequest()
+            .body(Map.of("rows", rows))
+            .post(ApiConfig.ACCOUNTS_PATH + "/" + ctx.getString("accountId") + "/import");
+        assertThat(response.asString(), response.statusCode(), is(200));
     }
 
     @When("the subscriptions summary is fetched")

@@ -28,3 +28,12 @@ Feature: Subscriptions
     And the user visits the subscriptions page
     Then the subscription "Spotify" is visible
     And the subscription "Gym Membership" is visible
+
+  @Smoke
+  Scenario: A repeated charge is detected as a subscription, with its new price
+    Given the user is on the dashboard
+    And a "CHEQUING" account exists for "Lars Nygard"
+    And "Streamly" has charged "Lars Nygard" every 30 days:
+      | 10.00 | 10.00 | 12.00 |
+    When the user visits the subscriptions page
+    Then the subscription "Streamly" shows "$10.00 → $12.00"

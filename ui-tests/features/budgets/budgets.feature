@@ -67,3 +67,13 @@ Feature: Category Budgets
     When the user opens the move money window of "Dining"
     Then the move money window shows "Nothing left to move this month"
     And money cannot be moved
+
+  @Undo
+  Scenario: Undo deleting a budget
+    Given the user is on the dashboard
+    When the user visits the budgets page
+    And the user creates a budget for category "Entertainment" with a monthly limit of 80
+    And the user deletes the budget "Entertainment"
+    And the user clicks Undo on the "Budget deleted" toast
+    Then a confirmation toast "Budget restored" is shown
+    And the budget "Entertainment" is visible

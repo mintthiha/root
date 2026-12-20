@@ -41,3 +41,13 @@ Feature: Auto-Categorization Rules
     And the user creates a categorization rule for merchant "Amazon" with category "Shopping"
     And the user deletes the categorization rule for "Amazon"
     Then the categorization rule for "Amazon" is not visible
+
+  @Undo
+  Scenario: Undo deleting a categorization rule
+    Given the user is on the dashboard
+    When the user visits the auto-categorize page
+    And the user creates a categorization rule for merchant "Loblaws" with category "Groceries"
+    And the user deletes the categorization rule for "Loblaws"
+    And the user clicks Undo on the "Rule deleted" toast
+    Then a confirmation toast "Rule restored" is shown
+    And the categorization rule for "Loblaws" is visible

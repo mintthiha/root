@@ -2,9 +2,8 @@ package steps;
 
 import config.ApiConfig;
 import context.ScenarioContext;
-import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.en.*;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -15,8 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.*;
 
 public class SavingsGoalsSteps {
 
@@ -113,6 +111,37 @@ public class SavingsGoalsSteps {
         ctx.setLastResponse(postGoal(body));
     }
 
+    /** Creates the goal, or replaces all of its details when there already is one. */
+    @When("the savings goal is saved with:")
+    public void theSavingsGoalIsSavedWith(DataTable table) {
+        Map<String, Object> body = new HashMap<>(table.<String, String>asMap(String.class, String.class));
+        body.put("accountId", ctx.getString("accountId"));
+        body.put("name", "Trip");
+        body.put("targetAmount", 1000.0);
+        String goalId = ctx.getString("goalId");
+        Response response = goalId == null ? postGoal(body) : putGoal(goalId, body);
+        ctx.setLastResponse(response);
+        if (response.statusCode() == 201) {
+            ctx.set("goalId", response.jsonPath().getString("id"));
+        }
+    }
+
+    @When("the savings goal is restored")
+    public void theSavingsGoalIsRestored() {
+        ctx.setLastResponse(baseRequest()
+            .post(ApiConfig.SAVINGS_GOALS_PATH + "/" + ctx.getString("goalId") + "/restore"));
+    }
+
+    /** An empty cell means that the goal has no value for it. */
+    @Then("the only goal in the list shows:")
+    public void theOnlyGoalInTheListShows(DataTable table) {
+        allSavingsGoalsAreListed();
+        List<Map<String, Object>> goals = ctx.getLastResponse().jsonPath().getList("$");
+        assertThat(goals, hasSize(1));
+        table.<String, String>asMap(String.class, String.class).forEach((field, expected) ->
+            assertThat(field, goals.get(0).get(field), is((Object) expected)));
+    }
+
     @Then("the goal name is {string}")
     public void theGoalNameIs(String expectedName) {
         assertThat(ctx.getLastResponse().jsonPath().getString("name"), is(expectedName));
@@ -162,6 +191,10 @@ public class SavingsGoalsSteps {
         body.put("accountId", accountId);
         body.put("name", name);
         body.put("targetAmount", targetAmount);
+        return putGoal(goalId, body);
+    }
+
+    private Response putGoal(String goalId, Map<String, Object> body) {
         return RestAssured
             .given(baseRequest())
                 .body(body)

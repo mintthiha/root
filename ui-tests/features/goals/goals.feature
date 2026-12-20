@@ -55,3 +55,14 @@ Feature: Savings Goals
     And the user creates a goal named "Temp Goal" with a target of 500
     And the user deletes the goal "Temp Goal"
     Then the goal "Temp Goal" is not visible
+
+  @Undo
+  Scenario: Undo deleting a savings goal
+    Given the user is on the dashboard
+    And a "SAVINGS" account exists for "Undo Owner"
+    When the user visits the goals page
+    And the user creates a goal named "Kept Goal" with a target of 500
+    And the user deletes the goal "Kept Goal"
+    And the user clicks Undo on the "Goal deleted" toast
+    Then a confirmation toast "Goal restored" is shown
+    And the goal "Kept Goal" shows "$0.00" of "$500.00"

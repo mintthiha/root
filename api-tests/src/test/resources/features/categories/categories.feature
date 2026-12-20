@@ -58,3 +58,41 @@ Feature: Categories
     And the category "Groceries" still exists
     When the transaction history is fetched
     Then at least one transaction has category "Groceries"
+
+  @Smoke
+  Scenario: A new user starts with Bloom's categories and can add their own
+    Then the "INCOME" categories are "Freelance, Gift, Investment, Other Income, Salary"
+    When the "INCOME" category "Dividends" is added with color "#22c55e"
+    Then the response status is 201
+    And the "INCOME" categories are "Dividends, Freelance, Gift, Investment, Other Income, Salary"
+
+  @Validation
+  Scenario Outline: A category cannot be added with <problem>
+    Given the "EXPENSE" category "Pets" is added with color "#22c55e"
+    When the "<type>" category "<name>" is added with color "<color>"
+    Then the response status is <status>
+    And the error message is "<error>"
+
+    Examples:
+      | problem                  | type    | name  | color   | status | error                                    |
+      | a name that is taken     | EXPENSE | pETS  | #22c55e | 409    | A category named \"pETS\" already exists |
+      | an unknown type          | OTHER   | Hobby | #22c55e | 400    | type must be INCOME or EXPENSE           |
+      | a color that is not real | EXPENSE | Hobby | green   | 400    | color must be a hex value like #22c55e   |
+
+  @Smoke
+  Scenario: Deleting a category keeps it on past transactions
+    Given a chequing account exists for "Xenia Marsh"
+    And 40.00 is deposited into the account with category "Gift"
+    And the category "Gift" still exists
+    When the category "Gift" is deleted
+    Then the response status is 204
+    And the "INCOME" categories are "Freelance, Investment, Other Income, Salary"
+    When the transaction history is fetched
+    Then at least one transaction has category "Gift"
+
+  @RiskManagement
+  Scenario: Another user cannot delete a category
+    Given the "EXPENSE" category "Pets" is added with color "#22c55e"
+    When another user deletes the category "Pets"
+    Then the response status is 404
+    And the category "Pets" still exists

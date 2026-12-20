@@ -70,3 +70,22 @@ Feature: Auto-Categorization Rules
     When categorization rules are listed without authentication
     Then the response status is 401
     And the error message is "Unauthorized"
+
+  @Smoke @Undo
+  Scenario: A deleted rule can be restored
+    Given a categorization rule exists for merchant "Metro" with category "Groceries"
+    When the rule is deleted
+    And all categorization rules are listed
+    Then the rule list has 0 rule
+    When the rule is restored
+    Then the response status is 200
+    And the rule category is "Groceries"
+    When all categorization rules are listed
+    Then the rule list has 1 rule
+
+  @Validation @Undo
+  Scenario: A rule that was not deleted cannot be restored
+    Given a categorization rule exists for merchant "Metro" with category "Groceries"
+    When the rule is restored
+    Then the response status is 404
+    And the error message is "Rule not found"
