@@ -119,9 +119,7 @@ Feature: Contribution Room
     And the contribution room shows "$0.00 remaining"
     And the contribution room shows "You may be over your estimated TFSA room."
 
-  # Bloom bug: a withdrawal frees its room at once. The CRA gives TFSA room back the next January, as
-  # Bloom's own Learn card says, and never gives RRSP or FHSA room back.
-  @Pending
+  # The CRA gives TFSA room back the next January, and never gives RRSP or FHSA room back.
   Scenario Outline: A withdrawal from a <type> does not give its room back this year
     Given the user is on the dashboard
     And the date is "2026-06-15"
