@@ -76,8 +76,6 @@ Feature: CSV Import Undo
     When another user fetches the recent imports
     Then the response status is 404
 
-  # Bloom bug: months that only the undone import covered keep their old net worth.
-  @Pending
   Scenario: Undoing an import also undoes its net worth history
     Given a chequing account exists for "Theo Martin"
     And 1 generated transactions have been imported

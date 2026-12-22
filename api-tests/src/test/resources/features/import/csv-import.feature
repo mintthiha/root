@@ -125,8 +125,7 @@ Feature: CSV Import
     Then the activity log "group=TRANSACTION" shows:
       | TRANSACTION_IMPORTED | Imported 3 transactions to "Gina Morel" |
 
-  # Bloom bug: February 31 is saved as March 3, a tiny amount as $0, and a huge amount fails with a 500.
-  @Pending @Validation
+  @Validation
   Scenario Outline: A row with <problem> is rejected
     Given a chequing account exists for "Hana Osman"
     When these transactions are imported:
@@ -142,8 +141,7 @@ Feature: CSV Import
       | less than a cent              | 2026-01-15 | 0.001               |
       | an amount too large to store  | 2026-01-15 | 1000000000000000.00 |
 
-  # Bloom bug: importing again overwrites a past month's net worth without its manual entries.
-  @Pending @ManualEntries
+  @ManualEntries
   Scenario: Importing again keeps manual entries in past net worth
     Given a chequing account exists for "Ivan Petrov"
     And a manual entry is added with amount 5000.00 and date "2026-01-01"
